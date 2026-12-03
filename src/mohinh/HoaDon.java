@@ -4,10 +4,10 @@ import java.time.format.DateTimeFormatter;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import rangbuoc.ITruyXuatMoHinh;
+import rangbuoc.IMoHinh;
 import tienich.NhapChuan;
 
-public class HoaDon implements ITruyXuatMoHinh {
+public class HoaDon implements IMoHinh {
     private String maHD;
     private String maNV;
     private String maKH;
@@ -28,18 +28,29 @@ public class HoaDon implements ITruyXuatMoHinh {
     }
     public HoaDon( HoaDon hd) {this(hd.maHD, hd.maNV, hd.maKH, hd.ngayTaoDon, hd.trangThai, hd.phuongThucThanhToan, hd.tongTien);}
     public HoaDon saoChep() {return new HoaDon(this){};}
-    @Override 
-    public String[] xuat() {
-        return new String[] {maHD, maNV, maKH, ngayTaoDon.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), trangThai, phuongThucThanhToan, String.format("%.1f", tongTien)};
-    }
-    @Override 
-    public HoaDon nhap() {
+
+    @Override
+    public void nhap() {
         System.out.println("Nhap thong tin cho hoa don co ma: " + maHD);
         setNgayTaoDon(NhapChuan.docNgay("Ngay tao don"));
         setTrangThai(NhapChuan.docChuoiKhongRong("Trang thai"));
         setPhuongThucThanhToan(NhapChuan.docChuoiKhongRong("Phuong thuc thanh toan"));
         setTongTien(NhapChuan.docSoThucKhongAm("Tong tien"));
-        return this;
+    }
+    @Override
+    public void xuat() {
+        System.out.println("Ma hoa don: " + maHD);
+        System.out.println("Ma nhan vien: " + maNV);
+        System.out.println("Ma khach hang: " + maKH);
+        System.out.println("ngay tao don: " + ngayTaoDon);
+        System.out.println("Trang thai: " + trangThai);
+        System.out.println("Phuong thuc thanh toan: " + phuongThucThanhToan);
+        System.out.println("tong tien: " + tongTien);
+    }
+
+    @Override 
+    public String[] xuatMangDuLieu() {
+        return new String[] {maHD, maNV, maKH, ngayTaoDon.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), trangThai, phuongThucThanhToan, String.format("%.1f", tongTien)};
     }
     @Override 
     public void ghiFile(DataOutputStream dos) throws IOException {

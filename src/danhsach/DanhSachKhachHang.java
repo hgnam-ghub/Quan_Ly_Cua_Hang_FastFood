@@ -8,11 +8,11 @@ import java.io.IOException;
 import java.util.Arrays;
 
 import mohinh.KhachHang;
-import rangbuoc.IDanhSach;
+import rangbuoc.IDSMoHinh;
 import tienich.FormatBang;
 import tienich.LuuTru;
 import tienich.NhapChuan;
-public class DanhSachKhachHang implements IDanhSach {
+public class DanhSachKhachHang implements IDSMoHinh {
     private KhachHang[] DS_KhachHang;
     private int soLuong;
     public DanhSachKhachHang() {
@@ -31,18 +31,18 @@ public class DanhSachKhachHang implements IDanhSach {
     public int getSoLuong() { return soLuong; }
     public KhachHang docPhanTu(int index) { return DS_KhachHang[index].saoChep(); }
     @Override
-    public void xuatDanhSach() {
+    public void xuat() {
         String[] tieuDeCot= new String[] {"Ma KH", "Ho", "Ten", "So dien thoai", "Ngay sinh", "Tong tien da mua"};
         String[][] bangDuLieu = new String[soLuong + 1][];
         bangDuLieu[0] = tieuDeCot;
         for(int i = 0; i < soLuong; i++)
-            bangDuLieu[i+1] = DS_KhachHang[i].xuat();
+            bangDuLieu[i+1] = DS_KhachHang[i].xuatMangDuLieu();
         FormatBang.inBangDuLieu("Danh sach khach hang",bangDuLieu);
         System.out.println("So luong: " + soLuong);
         NhapChuan.docChuoi("Enter de quay lai");
     }
     @Override
-    public void xuatDanhSachRaFile() throws IOException {
+    public void luuFile() throws IOException {
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSKH));
         dos.writeInt(soLuong);
         for (int i = 0; i < soLuong; i++) 
@@ -50,7 +50,7 @@ public class DanhSachKhachHang implements IDanhSach {
         dos.close();
     }
     @Override
-    public void nhapDanhSachTuFile() throws IOException {
+    public void docFile() throws IOException {
         int i = 0;
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSKH));
         soLuong = dis.readInt();
@@ -85,12 +85,12 @@ public class DanhSachKhachHang implements IDanhSach {
         else {
             DanhSachKhachHang dsTam = new DanhSachKhachHang();
             dsTam.them((DS_KhachHang[viTriHD]));
-            dsTam.xuatDanhSach();
+            dsTam.xuat();
         }
     }
     @Override 
     // them, sua, xoa
-    public void nhapThem() {
+    public void them() {
         System.out.println("****bat dau nhap danh sach khach hang****");
         int nhapThem = NhapChuan.docSoNguyenKhongAm("So luong khach hang muon them");
         if(DS_KhachHang.length < soLuong + nhapThem)    DS_KhachHang = Arrays.copyOf(DS_KhachHang, soLuong + nhapThem);
@@ -107,7 +107,7 @@ public class DanhSachKhachHang implements IDanhSach {
         NhapChuan.docChuoi("Enter de quay lai");
     }
     @Override 
-    public void nhapSua() {
+    public void sua() {
         do {
             int viTri = timKiemViTriKhachHang(NhapChuan.docChuoiKhongRong("Nhap ma KH muon sua"));
             if(viTri == -1) {System.out.println("khong ton tai ma kh nay!!!"); continue;}
@@ -115,7 +115,7 @@ public class DanhSachKhachHang implements IDanhSach {
         } while (NhapChuan.docYesNo("Co muon nhap tiep hay khong", false));
     }
     @Override 
-    public void nhapXoa() {
+    public void xoa() {
         do {
             int viTri = timKiemViTriKhachHang(NhapChuan.docChuoiKhongRong("Nhap ma KH muon xoa"));
             if(viTri == -1) {System.out.println("khong ton tai ma kh nay!!!"); continue;}

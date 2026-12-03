@@ -23,23 +23,28 @@ public class DoUong extends SanPham {
     @Override 
     public DoUong saoChep() {return new DoUong(this);}
 
+    @Override 
+    public void xuat() {
+        super.xuat();
+        System.out.println("The Tich: " + theTich);
+        System.out.println("Gas: " + (coGas?"co":"khong"));
+    }
+    @Override 
+    public void nhap() {
+        super.nhap();
+        setTheTich(NhapChuan.docSoThucKhongAm("The tich"));
+        setGas(NhapChuan.docYesNo("Co gas", false));
+    }
 
     @Override 
-    public String[] xuat() {
-        String[] duLieuGoc = super.xuat();
+    public String[] xuatMangDuLieu() {
+        String[] duLieuGoc = super.xuatMangDuLieu();
         int doDaiGoc = duLieuGoc.length;
 
         String[] truongDuLieu = Arrays.copyOf(duLieuGoc, doDaiGoc + 2);
         truongDuLieu[doDaiGoc] = String.valueOf(theTich);
         truongDuLieu[doDaiGoc+1] = coGas?"Co":"Khong";
         return truongDuLieu;
-    }
-    @Override 
-    public DoUong nhap() {
-        super.nhap();
-        setTheTich(NhapChuan.docSoThucKhongAm("The tich"));
-        setGas(NhapChuan.docYesNo("Co gas", false));
-        return this;
     }
 
     @Override

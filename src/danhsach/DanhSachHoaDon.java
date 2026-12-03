@@ -12,9 +12,9 @@ import tienich.FormatBang;
 import tienich.LuuTru;
 import tienich.NhapChuan;
 import tienich.QuanLyDanhSach;
-import rangbuoc.IDanhSach;
+import rangbuoc.IDSMoHinh;
 
-public class DanhSachHoaDon implements IDanhSach {
+public class DanhSachHoaDon implements IDSMoHinh {
     private HoaDon[] DS_HoaDon;
     private int soLuong;
 
@@ -34,25 +34,25 @@ public class DanhSachHoaDon implements IDanhSach {
     public int getSoLuong() { return soLuong; }
     public HoaDon docPhanTu(int index) {return DS_HoaDon[index].saoChep();}
     @Override
-    public void xuatDanhSach() {
+    public void xuat() {
         String[] tieuDeCot= new String[] {"Ma HD", "Ma NV", "Ma KH", "Ngay lap", "Phuong Thuc Thanh Toan", "Trang Thai", "Tong Tien"};
         String[][] bangDuLieu = new String[soLuong + 1][];
         bangDuLieu[0] = tieuDeCot;
         for(int i = 0; i < soLuong; i++)
-            bangDuLieu[i+1] = DS_HoaDon[i].xuat();
+            bangDuLieu[i+1] = DS_HoaDon[i].xuatMangDuLieu();
         FormatBang.inBangDuLieu("Danh sach hoa don",bangDuLieu);
         System.out.println("So luong: " + soLuong);
         NhapChuan.docChuoi("Enter de quay lai");
     }
     @Override
-    public void xuatDanhSachRaFile() throws IOException{
+    public void luuFile() throws IOException{
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSHD));
             dos.writeInt(soLuong);
             for(int i = 0; i < soLuong; i++) DS_HoaDon[i].ghiFile(dos);
         dos.close();
     }
     @Override
-    public void nhapDanhSachTuFile() throws IOException{
+    public void docFile() throws IOException{
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSHD));
             soLuong = dis.readInt();
             if(soLuong > DS_HoaDon.length) DS_HoaDon = new HoaDon[soLuong];
@@ -89,11 +89,11 @@ public class DanhSachHoaDon implements IDanhSach {
         else {
             DanhSachHoaDon dsTam = new DanhSachHoaDon();
             dsTam.them((DS_HoaDon[viTriHD]));
-            dsTam.xuatDanhSach();
+            dsTam.xuat();
         }
     }
     @Override
-    public void nhapThem() {
+    public void them() {
         System.out.println("==============================");
         int soLuongThem = NhapChuan.docSoNguyenKhongAm("So luong hoa don muon them");
         if(DS_HoaDon.length < soLuong + soLuongThem) DS_HoaDon = Arrays.copyOf(DS_HoaDon, soLuong + soLuongThem);
@@ -112,7 +112,7 @@ public class DanhSachHoaDon implements IDanhSach {
         }
     }
      @Override
-    public void nhapSua() {
+    public void sua() {
         do {
             int viTri = timKiemViTriHoaDon(NhapChuan.docChuoiKhongRong("Nhap Ma hoa don muon sua"));
             if(viTri == -1) {System.out.println("khong ton tai ma hoa don nay!!!"); continue;}
@@ -120,7 +120,7 @@ public class DanhSachHoaDon implements IDanhSach {
         } while (NhapChuan.docYesNo("Co muon nhap tiep hay khong", false));
     }
     @Override
-    public void nhapXoa() {
+    public void xoa() {
         do {
             int viTri = timKiemViTriHoaDon(NhapChuan.docChuoiKhongRong("Nhap Ma hoa don muon xoa"));
             if(viTri == -1) {System.out.println("khong ton tai ma hoa don nay!!!"); continue;}

@@ -1,7 +1,7 @@
 package tienich;
-import rangbuoc.IChiTietDanhSach;
+import rangbuoc.iDSChiTiet;
+import rangbuoc.IDSMoHinh;
 import rangbuoc.IDanhSach;
-import rangbuoc.ITruyVanDanhSach;
 import java.io.IOException;
 import java.time.LocalDate;
 
@@ -23,19 +23,19 @@ public final class QuanLyDanhSach{
     public static DanhSachNhaCungCap DS_NHACUNGCAP = new DanhSachNhaCungCap();
     public static DanhSachPhieuNhapHang DS_PHIEUNHAPHANG = new DanhSachPhieuNhapHang();
     public static DanhSachChiTietPhieuNhapHang DS_CHITIETPHIEUNHAPHANG = new DanhSachChiTietPhieuNhapHang();
-    private static ITruyVanDanhSach[] DANHSACHTRUYCAPFILE = new ITruyVanDanhSach[] {DS_SANPHAM, DS_NHANVIEN, DS_KHACHHANG, DS_HOADON,DS_CHITIETHOADON, DS_NGUYENLIEU, DS_NHACUNGCAP,DS_PHIEUNHAPHANG, DS_CHITIETPHIEUNHAPHANG};
-    public static IDanhSach[] DANHSACH = new IDanhSach[] {DS_SANPHAM, DS_NHANVIEN, DS_KHACHHANG, DS_HOADON, DS_NGUYENLIEU, DS_NHACUNGCAP,DS_PHIEUNHAPHANG};
-    public static IChiTietDanhSach[] DANHSACHCHITIET = new IChiTietDanhSach[] {DS_CHITIETHOADON, DS_CHITIETPHIEUNHAPHANG};
+    private static IDanhSach[] DANHSACHTRUYCAPFILE = new IDanhSach[] {DS_SANPHAM, DS_NHANVIEN, DS_KHACHHANG, DS_HOADON,DS_CHITIETHOADON, DS_NGUYENLIEU, DS_NHACUNGCAP,DS_PHIEUNHAPHANG, DS_CHITIETPHIEUNHAPHANG};
+    public static IDSMoHinh[] DANHSACH = new IDSMoHinh[] {DS_SANPHAM, DS_NHANVIEN, DS_KHACHHANG, DS_HOADON, DS_NGUYENLIEU, DS_NHACUNGCAP,DS_PHIEUNHAPHANG};
+    public static iDSChiTiet[] DANHSACHCHITIET = new iDSChiTiet[] {DS_CHITIETHOADON, DS_CHITIETPHIEUNHAPHANG};
 
     private QuanLyDanhSach() {}
     public static void taiDuLieuDanhSach() {
-        for(ITruyVanDanhSach ds: DANHSACHTRUYCAPFILE)
-        try{ds.nhapDanhSachTuFile();}
+        for(IDanhSach ds: DANHSACHTRUYCAPFILE)
+        try{ds.docFile();}
         catch (IOException e ) {}
     }
     public static void ghiDuLieuDanhSach() {
-        for(ITruyVanDanhSach ds: DANHSACHTRUYCAPFILE)
-        try{ds.xuatDanhSachRaFile();}
+        for(IDanhSach ds: DANHSACHTRUYCAPFILE)
+        try{ds.luuFile();}
         catch (IOException e ) {}
     }
     private static void tongTienNhanVienTheoNam(int namBatDau, int namKetThuc) {
@@ -59,7 +59,7 @@ public final class QuanLyDanhSach{
             tieuDeDong[i] = nv.getMa() + "-" + nv.getHo() + " " + nv.getTen();
         }
         String[] tieuDeCot = new String[soNam + 2];
-        for (int i = 1; i <= soNam; i++) tieuDeCot[i] = String.valueOf(namBatDau + i); 
+        for (int i = 0; i < soNam; i++) tieuDeCot[i + 1] = String.valueOf(namBatDau + i); 
         tieuDeCot[0] = "Nhan Vien";
         tieuDeCot[soNam + 1] = "tong cong";
         FormatBang.inBangThongKe(tieuDeDong, tieuDeCot, tong);
@@ -70,23 +70,23 @@ public final class QuanLyDanhSach{
         double[][] tong = new double[soSP][soNam];
 
         for(int i = 0; i < DS_CHITIETHOADON.getSoLuong(); i++) {
-            ChiTietHoaDon cthd = DS_CHITIETHOADON.docPhanTu(i);
+            ChiTietHoaDon cthd = DS_CHITIETHOADON.truyVanViTri(i);
             HoaDon hd = DS_HOADON.timKiemMa(cthd.getMaHoaDon());
             int cot = hd.getNgayTaoDon().getYear() - namBatDau;
             if (cot < 0 || cot >= soNam) continue;
             for(int dong = 0; dong < soSP; dong++)
-                if(DS_SANPHAM.docPhanTu(dong).getMa().equals(cthd.getMaSanPham())) {
+                if(DS_SANPHAM.truyVanViTri(dong).getMa().equals(cthd.getMaSanPham())) {
                     tong[dong][cot] += cthd.getThanhTien();
                     break;
                 }
         }
         String[] tieuDeDong = new String[DS_SANPHAM.getSoLuong()];
         for(int i = 0; i < DS_SANPHAM.getSoLuong(); i++) {
-            SanPham sp = DS_SANPHAM.docPhanTu(i);
+            SanPham sp = DS_SANPHAM.truyVanViTri(i);
             tieuDeDong[i] = sp.getMa() + "-" + sp.getTen();
         }
         String[] tieuDeCot = new String[soNam + 2];
-        for (int i = 0; i < soNam; i++) tieuDeCot[i] = String.valueOf(namBatDau + i); 
+        for (int i = 0; i < soNam; i++) tieuDeCot[i + 1] = String.valueOf(namBatDau + i); 
         tieuDeCot[0] = "San Pham";
         tieuDeCot[soNam + 1] = "tong cong";
         FormatBang.inBangThongKe(tieuDeDong, tieuDeCot, tong);
@@ -114,7 +114,7 @@ public final class QuanLyDanhSach{
         }
         // tao tieu de dong
         String[] tieuDeCot = new String[soNam + 2];
-        for (int i = 0; i < soNam; i++) tieuDeCot[i] = String.valueOf(namBatDau + i); 
+        for (int i = 0; i < soNam; i++) tieuDeCot[i + 1] = String.valueOf(namBatDau + i); 
         tieuDeCot[0] = "Khach Hang";
         tieuDeCot[soNam + 1] = "tong cong";
         FormatBang.inBangThongKe(tieuDeDong, tieuDeCot, tong);

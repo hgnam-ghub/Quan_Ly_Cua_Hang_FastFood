@@ -8,12 +8,12 @@ import java.io.IOException;
 import java.util.Arrays;
 
 import mohinh.NhanVien;
-import rangbuoc.IDanhSach;
+import rangbuoc.IDSMoHinh;
 import tienich.FormatBang;
 import tienich.LuuTru;
 import tienich.NhapChuan;
 
-public class DanhSachNhanVien implements IDanhSach {
+public class DanhSachNhanVien implements IDSMoHinh {
     private NhanVien[] DS_NhanVien;
     private int soLuong;
 
@@ -40,7 +40,7 @@ public class DanhSachNhanVien implements IDanhSach {
     // ======================================================
     // ghi du lieu danh sach xuong file
     @Override
-    public void xuatDanhSachRaFile() throws IOException {
+    public void luuFile() throws IOException {
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSNV));
         dos.writeInt(soLuong);
         for (int i = 0; i < soLuong; i++) {
@@ -51,7 +51,7 @@ public class DanhSachNhanVien implements IDanhSach {
 
     // doc du lieu danh sach vao chuong trinh
     @Override
-    public void nhapDanhSachTuFile() throws IOException {
+    public void docFile() throws IOException {
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSNV));
         soLuong = dis.readInt();
         if (DS_NhanVien.length < soLuong) DS_NhanVien = new NhanVien[soLuong];
@@ -144,13 +144,13 @@ public class DanhSachNhanVien implements IDanhSach {
         else {
             DanhSachNhanVien dsTam = new DanhSachNhanVien();
             dsTam.them((DS_NhanVien[viTriPhieu]));
-            dsTam.xuatDanhSach();
+            dsTam.xuat();
         }
     }
 
     // them, sua, xoa
     @Override
-    public void nhapThem() {
+    public void them() {
         System.out.println("****bat dau nhap danh sach****");
         int nhapThem = NhapChuan.docSoNguyenKhongAm("So luong nhan vien muon them");
         DS_NhanVien = Arrays.copyOf(DS_NhanVien, soLuong + nhapThem);
@@ -168,7 +168,7 @@ public class DanhSachNhanVien implements IDanhSach {
     }
 
     @Override
-    public void nhapSua() {
+    public void sua() {
         do {
             if (sua(NhapChuan.docChuoiKhongRong("Nhap ma nhan vien")) == null)
                 System.out.println(">> Nhan vien nay khong ton tai trong danh sach");
@@ -178,7 +178,7 @@ public class DanhSachNhanVien implements IDanhSach {
     }
 
     @Override
-    public void nhapXoa() {
+    public void xoa() {
         do {
             if (!xoa(NhapChuan.docChuoiKhongRong("Nhap ma nhan vien")))
                 System.out.println(">> Khong tim thay nhan vien can xoa");
@@ -189,7 +189,7 @@ public class DanhSachNhanVien implements IDanhSach {
 
     // xuat danh sach voi cac dong du lieu duoc fomat bang
     @Override
-    public void xuatDanhSach() {
+    public void xuat() {
         String[][] bangNhanVien = new String[soLuong + 1][];
         bangNhanVien[0] = new String[] { "Ma", "Ho", "Ten", "Chuc vu", "So dien thoai", "Gioi tinh", "Luong CB", "Tong ban" };
         for (int i = 0; i < soLuong; i++) {
@@ -200,7 +200,7 @@ public class DanhSachNhanVien implements IDanhSach {
                 DS_NhanVien[i].getChucVu(),
                 DS_NhanVien[i].getSoDienThoai(),
                 DS_NhanVien[i].getGioiTinh(),
-                String.format(".1f",DS_NhanVien[i].getLuongCoBan()),
+                String.format("%,.1f",DS_NhanVien[i].getLuongCoBan()),
                 String.valueOf(DS_NhanVien[i].getTongTienDaBan())
             };
         }
