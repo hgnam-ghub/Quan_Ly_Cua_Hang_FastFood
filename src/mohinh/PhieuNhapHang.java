@@ -6,10 +6,10 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-import rangbuoc.ITruyXuatMoHinh;
+import rangbuoc.IMoHinh;
 import tienich.NhapChuan;
 
-public final class PhieuNhapHang implements ITruyXuatMoHinh{
+public final class PhieuNhapHang implements IMoHinh{
     private String maPNH;
     private String maNV;
     private String maNCC;
@@ -32,16 +32,24 @@ public final class PhieuNhapHang implements ITruyXuatMoHinh{
     }
     public PhieuNhapHang(PhieuNhapHang pnh) {this(pnh.maPNH, pnh.maNV, pnh.maNCC, pnh.ngayTaoPhieu, pnh.trangThai, pnh.phuongThucThanhToan, pnh.tongTien);}
     public PhieuNhapHang saoChep() {return new PhieuNhapHang(this);}
-
     @Override
-    public PhieuNhapHang nhap() {
+    public void nhap() {
         ngayTaoPhieu = NhapChuan.docNgay("Ngay tao phieu");
         trangThai = NhapChuan.docChuoi("Trang Thai");
         phuongThucThanhToan = NhapChuan.docChuoi("Phuong Thuc Thanh Toan");
-        return this;
     }
     @Override 
-    public String[] xuat() {
+    public void xuat() {
+        System.out.println("Ma phieu nhap hang: " + maPNH);
+        System.out.println("Ma nhan vien: " + maNCC);
+        System.out.println("Ma nha cung cap: " + maNV);
+        System.out.println("ngay tao phieu: " + ngayTaoPhieu);
+        System.out.println("trang thai : " + trangThai);
+        System.out.println("phuong thuc thanh toan: " + phuongThucThanhToan);
+        System.out.println("tong tien: " + tongTien);
+    }
+    @Override 
+    public String[] xuatMangDuLieu() {
         return new String[] {maPNH, maNV, maNCC, ngayTaoPhieu.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), trangThai, phuongThucThanhToan,String.format("%.1f", tongTien)};
     }
     @Override

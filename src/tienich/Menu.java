@@ -1,7 +1,7 @@
 package tienich;
 
-import rangbuoc.IChiTietDanhSach;
-import rangbuoc.IDanhSach;
+import rangbuoc.iDSChiTiet;
+import rangbuoc.IDSMoHinh;
 
 public class Menu {
     private Menu(){}
@@ -43,16 +43,16 @@ public class Menu {
         // dong man hinh ung dung
         QuanLyDanhSach.ghiDuLieuDanhSach();
     }
-    public static void menuDanhSach(IDanhSach DSLamViec) {
+    public static void menuDanhSach(IDSMoHinh DSLamViec) {
         menuLoop:
         while(true) {
             String[] menuList = new String[]{"1. Xem Danh Sach", "2. Them", "3. Sua", "4. Xoa", "5. Tim Kiem", "0. Thoat"};
             switch (menuLuaChon("Danh Sach", menuList)) {
                 case 0 -> {break menuLoop;}
-                case 1 -> DSLamViec.xuatDanhSach();
-                case 2 -> DSLamViec.nhapThem();
-                case 3 -> DSLamViec.nhapSua();
-                case 4 -> DSLamViec.nhapXoa();
+                case 1 -> DSLamViec.xuat();
+                case 2 -> DSLamViec.them();
+                case 3 -> DSLamViec.sua();
+                case 4 -> DSLamViec.xoa();
                 case 5 -> DSLamViec.nhapTimKiem();
                 default -> {thongBaoMenu = THONGBAOMENU[1]; continue menuLoop;}
             };
@@ -60,13 +60,13 @@ public class Menu {
         }
     }
 
-    public static void menuChiTiet(IChiTietDanhSach ctds) {
+    public static void menuChiTiet(iDSChiTiet ctds) {
         menuLoop:
         while(true) {
             String[] menuList = new String[]{"1. Xem Danh Sach", "2. tim kiem", "0. Thoat"};
             switch (menuLuaChon("Danh Sach", menuList)) {
                 case 0 -> {break menuLoop;}
-                case 1 -> ctds.xuatDanhSach();
+                case 1 -> ctds.xuat();
                 case 2 -> ctds.nhapTimKiem();
                 default -> {thongBaoMenu = THONGBAOMENU[1]; continue menuLoop;}
             };

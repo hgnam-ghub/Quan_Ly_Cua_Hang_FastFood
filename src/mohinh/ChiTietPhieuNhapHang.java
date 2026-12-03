@@ -4,10 +4,10 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-import rangbuoc.ITruyXuatMoHinh;
+import rangbuoc.IMoHinh;
 import tienich.NhapChuan;
 
-public final class ChiTietPhieuNhapHang implements ITruyXuatMoHinh{
+public final class ChiTietPhieuNhapHang implements IMoHinh{
     private String maPNH; 
     private String maNL; 
     private double donGiaNhap;
@@ -26,12 +26,20 @@ public final class ChiTietPhieuNhapHang implements ITruyXuatMoHinh{
     public ChiTietPhieuNhapHang saoChep() {return new ChiTietPhieuNhapHang(this);}
 
     @Override
-    public  ChiTietPhieuNhapHang nhap() {
+    public  void nhap() {
         soLuong = NhapChuan.docSoNguyenKhongAm("So Luong");
-        return this;
+    }
+
+    @Override
+    public void xuat() {
+        System.out.println("ma phieu nhap hang: " + maPNH);
+        System.out.println("ma nguyen lieu: " + maNL);
+        System.out.println("don gia nhap: " + donGiaNhap);
+        System.out.println("thanh tien: " + thanhTien);
+        System.out.println("so luong: " + soLuong);
     }
     @Override 
-    public String[] xuat() {
+    public String[] xuatMangDuLieu() {
         return new String[] {maPNH, maNL, String.valueOf(donGiaNhap), String.format("%.1f", thanhTien), String.valueOf(soLuong)};
     }
     @Override

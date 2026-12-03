@@ -3,9 +3,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-import rangbuoc.ITruyXuatMoHinh;
+import rangbuoc.IMoHinh;
 import tienich.NhapChuan;
-public class ChiTietHoaDon implements ITruyXuatMoHinh {
+public class ChiTietHoaDon implements IMoHinh {
     private String maHD;
     private String maSP;
     private double donGiaBan;
@@ -14,22 +14,27 @@ public class ChiTietHoaDon implements ITruyXuatMoHinh {
 
     public ChiTietHoaDon() {this("", "", 0, 0, 0);}
     public ChiTietHoaDon (String maHD, String maSP, double donGiaBan, double thanhTien, int soLuong) {
-        if(setMaHoaDon(maHD) == null) this.maHD = "khong hop le";
-        if(setMaSanPham(maSP) == null)  this.maSP = "khong hop le";
-        if(setDonGiaBan(donGiaBan) == null) this.donGiaBan = 0;
-        if(setThanhTien(thanhTien) == null) this.thanhTien = 0;
-        if(setSoLuong(soLuong) == null) this.soLuong = 0;
+        this.maHD = maHD;
+        this.maSP = maSP;
+        this.donGiaBan = donGiaBan;
+        this.thanhTien = thanhTien;
+        this.soLuong = soLuong;
     }
     public ChiTietHoaDon (ChiTietHoaDon cthd) {this(cthd.maHD, cthd.maSP, cthd.donGiaBan, cthd.thanhTien, cthd.soLuong);}
     public ChiTietHoaDon saoChep() {return new ChiTietHoaDon(this){};}
     @Override 
-    public String[] xuat() {
-        return new String[] {maHD,maSP,String.valueOf(donGiaBan), String.format("%.1f", thanhTien), String.valueOf(soLuong)};
+    public void nhap() {setSoLuong(NhapChuan.docSoNguyenKhongAm("So luong"));}
+    @Override 
+    public void xuat() {
+        System.out.println("ma hoa don: " + maHD);
+        System.out.println("ma san pham: " + maSP);
+        System.out.println("don gia ban: " + donGiaBan);
+        System.out.println("thanh tien: " + thanhTien);
+        System.out.println("so luong: " + soLuong);
     }
     @Override 
-    public ChiTietHoaDon nhap() {
-        setSoLuong(NhapChuan.docSoNguyenKhongAm("So luong"));
-        return this;
+    public String[] xuatMangDuLieu() {
+        return new String[] {maHD,maSP,String.valueOf(donGiaBan), String.format("%.1f", thanhTien), String.valueOf(soLuong)};
     }
     @Override 
     public void ghiFile(DataOutputStream dos) throws IOException {

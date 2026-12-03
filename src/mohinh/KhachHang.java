@@ -4,9 +4,9 @@ import java.time.format.DateTimeFormatter;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import rangbuoc.ITruyXuatMoHinh;
+import rangbuoc.IMoHinh;
 import tienich.NhapChuan;
-public class KhachHang implements ITruyXuatMoHinh
+public class KhachHang implements IMoHinh
 {
     private String ma;
     private String ho;
@@ -32,21 +32,35 @@ public class KhachHang implements ITruyXuatMoHinh
     protected KhachHang(KhachHang khachHang) {
         this(khachHang.ma, khachHang.ho, khachHang.ten, khachHang.soDienThoai, khachHang.ngaySinh);
     }
+    @Override
     public KhachHang saoChep() {
         return new KhachHang(this);
     }
-    public String[] xuat() {
-        String ngaySinhStr = ngaySinh.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        return new String[] {ma, ho, ten, soDienThoai, ngaySinhStr, String.format("%.1f", tongTienDaMua)};
-    }
-    public KhachHang nhap() {
+
+    @Override 
+    public void nhap() {
         System.out.println("Nhap thong tin cho khach hang co ma: " + ma);
         setHo(NhapChuan.docChuoiKhongRong("Ho"));
         setTen(NhapChuan.docChuoiKhongRong("Ten"));
         setSoDienThoai(NhapChuan.docChuoiKhongRong("So dien thoai"));
         setNgaySinh(NhapChuan.docNgay("Ngay sinh"));
-        return this;
     }
+    @Override
+    public void xuat() {
+        System.out.println("ma khach hang: " + ma);
+        System.out.println("ho: " + ho);
+        System.out.println("ten: "+ ten);
+        System.out.println("so dien thoai: " + soDienThoai);
+        System.out.println("ngay sinh:" + ngaySinh);
+        System.out.println("tong tien da mua: "+ tongTienDaMua);
+    }
+
+    @Override
+    public String[] xuatMangDuLieu() {
+        String ngaySinhStr = ngaySinh.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        return new String[] {ma, ho, ten, soDienThoai, ngaySinhStr, String.format("%.1f", tongTienDaMua)};
+    }
+    @Override 
     public void ghiFile(DataOutputStream dos) throws IOException {
         dos.writeUTF(ma);
         dos.writeUTF(ho);
@@ -56,6 +70,7 @@ public class KhachHang implements ITruyXuatMoHinh
         dos.writeDouble(tongTienDaMua);
     }
 
+    @Override
     public void docFile(DataInputStream dis) throws IOException {
         ma = dis.readUTF();
         ho = dis.readUTF();

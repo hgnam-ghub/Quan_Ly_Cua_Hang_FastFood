@@ -9,14 +9,14 @@ import java.util.Arrays;
 
 import mohinh.ChiTietPhieuNhapHang;
 import mohinh.NguyenLieu;
-import rangbuoc.IChiTietDanhSach;
-import rangbuoc.ITruyVanDanhSach;
+import rangbuoc.iDSChiTiet;
+import rangbuoc.IDanhSach;
 import tienich.FormatBang;
 import tienich.LuuTru;
 import tienich.NhapChuan;
 import tienich.QuanLyDanhSach;
 
-public class DanhSachChiTietPhieuNhapHang implements IChiTietDanhSach{
+public class DanhSachChiTietPhieuNhapHang implements iDSChiTiet{
     private ChiTietPhieuNhapHang[] DS_ChiTietPhieuNhapHang;
     private int soLuong;
 
@@ -33,7 +33,7 @@ public class DanhSachChiTietPhieuNhapHang implements IChiTietDanhSach{
     }
 
     @Override
-    public ITruyVanDanhSach saoChep() {return new DanhSachChiTietPhieuNhapHang(this);}
+    public IDanhSach saoChep() {return new DanhSachChiTietPhieuNhapHang(this);}
 
     @Override
     public int getSoLuong() {return soLuong;}
@@ -68,17 +68,17 @@ public class DanhSachChiTietPhieuNhapHang implements IChiTietDanhSach{
         System.out.println("**** Tim kiem chi tiet hoa don (Nhap it nhat 1 ma de tim) ****");
         DanhSachChiTietPhieuNhapHang dsKq = timKiemNhieuMa(NhapChuan.docChuoi("Ma phieu nhap"), NhapChuan.docChuoi("Ma nguyen lieu"));
         if(dsKq == null) System.out.println(">> khong tim thay");
-        else dsKq.xuatDanhSach();
+        else dsKq.xuat();
     }
     @Override
-    public void xuatDanhSachRaFile() throws IOException{
+    public void luuFile() throws IOException{
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSCTPNH));
         dos.writeInt(soLuong);
         for(int i = 0; i < soLuong; i++) DS_ChiTietPhieuNhapHang[i].ghiFile(dos);
         dos.close();
     }
     @Override
-    public void nhapDanhSachTuFile() throws IOException {
+    public void docFile() throws IOException {
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSCTPNH));
         soLuong = dis.readInt();
         if(soLuong > DS_ChiTietPhieuNhapHang.length) DS_ChiTietPhieuNhapHang = new ChiTietPhieuNhapHang[soLuong];
@@ -111,11 +111,11 @@ public class DanhSachChiTietPhieuNhapHang implements IChiTietDanhSach{
     }
 
     @Override 
-    public void xuatDanhSach() {
+    public void xuat() {
         String[] tieuDeCot = new String[] {"Ma PNH", "Ma NL", "Don Gia Nhap", "Thanh Tien", "So Luong"};
         String[][] bangDuLieu = new String[soLuong + 1][];
         bangDuLieu[0] = tieuDeCot;
-        for(int i = 0; i < soLuong; i++) bangDuLieu[i+1] = DS_ChiTietPhieuNhapHang[i].xuat();
+        for(int i = 0; i < soLuong; i++) bangDuLieu[i+1] = DS_ChiTietPhieuNhapHang[i].xuatMangDuLieu();
         FormatBang.inBangDuLieu("Chi Tiet Phieu Nhap Hang",bangDuLieu);
         System.out.println("So luong: " + soLuong);
         NhapChuan.docChuoi("Enter de thoat");
