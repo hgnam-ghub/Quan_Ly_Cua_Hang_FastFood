@@ -64,12 +64,13 @@ public class DanhSachKhachHang implements IDSMoHinh {
     }
     // phuong thuc noi bo, dung de tao chuoi xu ly cho gon
     private int timKiemViTriKhachHang(String ma) {
+        if (ma == null) return -1;
         for (int i = 0; i < soLuong; i++)
             if (DS_KhachHang[i].getMa().equals(ma)) return i;
         return -1;
     }
     private boolean them(KhachHang kh) {
-        if (kiemTraMa(kh.getMa())) return false;
+        if (kh==null || kiemTraMa(kh.getMa())) return false;
         if (soLuong == DS_KhachHang.length) DS_KhachHang = Arrays.copyOf(DS_KhachHang, soLuong+1);
         DS_KhachHang[soLuong++] = kh.saoChep();
         return true;
@@ -115,7 +116,7 @@ public class DanhSachKhachHang implements IDSMoHinh {
     //tim kiem theo cac truong
     public DanhSachKhachHang timKiemTheoMa(){
         System.out.println("**** Tim kiem khach hang **** ");
-        String maKH=NhapChuan.docChuoiKhongRong("Ma khach hang can tim: ").trim().toLowerCase();
+        String maKH=NhapChuan.docChuoiKhongRong("Ma khach hang can tim: ").trim();
         DanhSachKhachHang dsTam=new DanhSachKhachHang();
         for(int i=0;i<soLuong;i++)
             if(DS_KhachHang[i]!=null && DS_KhachHang[i].getMa()!=null && DS_KhachHang[i].getMa().trim().toLowerCase().contains(maKH))
