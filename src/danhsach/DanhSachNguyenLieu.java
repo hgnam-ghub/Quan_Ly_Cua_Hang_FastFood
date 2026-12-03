@@ -17,25 +17,17 @@ public class DanhSachNguyenLieu implements IDSMoHinh {
     private NguyenLieu[] DS_NguyenLieu;
     private int soLuong;
 
-    public DanhSachNguyenLieu() {
-        soLuong = 0;
-        DS_NguyenLieu = new NguyenLieu[soLuong];
-    }
-
+    public DanhSachNguyenLieu() {soLuong = 0; DS_NguyenLieu = new NguyenLieu[soLuong];}
     public DanhSachNguyenLieu(DanhSachNguyenLieu DS_NL) {
-        soLuong = DS_NL.soLuong;
-        DS_NguyenLieu = new NguyenLieu[soLuong];
-        for (int i = 0; i < soLuong; i++)
+        soLuong = DS_NL.soLuong; DS_NguyenLieu = new NguyenLieu[soLuong];
+        for(int i = 0; i < soLuong; i++)
             DS_NguyenLieu[i] = DS_NL.DS_NguyenLieu[i].saoChep();
     }
 
-    // sao chep 1 ra danh sach moi
     @Override
-    public DanhSachNguyenLieu saoChep() { return new DanhSachNguyenLieu(this); }
-
-    // doc so luong cua danh sach
+    public DanhSachNguyenLieu saoChep() {return new DanhSachNguyenLieu(this);}
     @Override
-    public int getSoLuong() { return soLuong; }
+    public int getSoLuong() {return soLuong;}
 
     // ======================================================
     // ghi du lieu danh sach xuong file
@@ -43,114 +35,103 @@ public class DanhSachNguyenLieu implements IDSMoHinh {
     public void luuFile() throws IOException {
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSNL));
         dos.writeInt(soLuong);
-        for (int i = 0; i < soLuong; i++) {
+        for(int i = 0; i < soLuong; i++)
             DS_NguyenLieu[i].ghiFile(dos);
-        }
         dos.close();
     }
-
     // doc du lieu danh sach vao chuong trinh
     @Override
     public void docFile() throws IOException {
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSNL));
-        soLuong = dis.readInt();
-        if (DS_NguyenLieu.length < soLuong) DS_NguyenLieu = new NguyenLieu[soLuong];
-        for (int i = 0; i < soLuong; i++) {
-            NguyenLieu nl = new NguyenLieu("");
-            nl.docFile(dis);
-            DS_NguyenLieu[i] = nl;
+        soLuong = dis.readInt(); if(DS_NguyenLieu.length < soLuong) DS_NguyenLieu = new NguyenLieu[soLuong];
+        for(int i = 0; i < soLuong; i++) {
+            DS_NguyenLieu[i] = new NguyenLieu();
+            DS_NguyenLieu[i].docFile(dis);
         }
         dis.close();
     }
 
     // ======================================================
-    // phuong thuc noi bo, dung de tao chuoi xu ly cho gon, dau vao phai duoc kiem tra truoc
-
-    // tim vi tri nguyen lieu
-    private int timKiemViTriNguyenLieu(String maNL) {
-        for (int i = 0; i < soLuong; i++)
-            if (DS_NguyenLieu[i] != null && DS_NguyenLieu[i].getMa().equals(maNL)) return i;
-        return -1;
-    }
-
-    // them, sua, xoa 1 nguyen lieu
-    private NguyenLieu them(NguyenLieu nl) {
-        if (kiemTraMa(nl.getMa())) return null;
-        if (soLuong == DS_NguyenLieu.length) DS_NguyenLieu = Arrays.copyOf(DS_NguyenLieu, soLuong + 1);
+    // phuong thuc noi bo
+    private boolean them(NguyenLieu nl) {
+        if(kiemTraMa(nl.getMa())) return false;
+        if(soLuong == DS_NguyenLieu.length) DS_NguyenLieu = Arrays.copyOf(DS_NguyenLieu, soLuong + 1);
         DS_NguyenLieu[soLuong++] = nl;
-        return nl;
-    }
-
-    private NguyenLieu sua(String maNL) {
-        int viTri = timKiemViTriNguyenLieu(maNL);
-        if (viTri == -1) return null;
-        DS_NguyenLieu[viTri].nhap();
-        return DS_NguyenLieu[viTri];
-    }
-
-    private boolean xoa(String maNL) {
-        int viTri = timKiemViTriNguyenLieu(maNL);
-        if (viTri == -1) return false;
-        for (int i = viTri; i < soLuong - 1; i++)
-            DS_NguyenLieu[i] = DS_NguyenLieu[i + 1];
-        DS_NguyenLieu[--soLuong] = null;
         return true;
+    }
+    // kiem tra chuoi goc co chua tu khoa hay khong (khong phan biet hoa thuong)
+    private static boolean chuaTuKhoa(String chuoiGoc, String tuKhoa) {
+        return chuoiGoc.toLowerCase().contains(tuKhoa.toLowerCase());
     }
 
     // ======================================================
     // cac phuong thuc giao tiep ra ben ngoai
-
-    // kiem tra ma nay da ton tai trong danh sach chua, co roi thi tra ve true, chua thi false
-    public boolean kiemTraMa(String maNL) {
-        if (maNL == null || maNL.isEmpty()) return false;
-        return (timKiemViTriNguyenLieu(maNL) != -1);
+    public int viTriNguyenLieu(String ma) {
+        for(int i = 0; i < soLuong; i++)
+            if(DS_NguyenLieu[i] != null && DS_NguyenLieu[i].getMa().equals(ma)) return i;
+        return -1;
     }
-
-    // tra ra ban sao cua nguyen lieu
-    public NguyenLieu timKiemMa(String maNL) {
-        if (maNL == null || maNL.isEmpty()) return null;
-        int viTriNL = timKiemViTriNguyenLieu(maNL);
-        if (viTriNL == -1) return null;
-        return DS_NguyenLieu[viTriNL].saoChep();
+    // kiem tra ma nay da ton tai trong danh sach chua
+    public boolean kiemTraMa(String ma) {
+        if(ma == null || ma.isEmpty()) return false;
+        return viTriNguyenLieu(ma) != -1;
     }
-
-    // them ban sao cua nguyen lieu ben ngoai vo danh sach
+    // tra ra ban sao cua nguyen lieu theo ma
+    public NguyenLieu timKiemMa(String ma) {
+        if(ma == null || ma.isEmpty()) return null;
+        int i = viTriNguyenLieu(ma);
+        return i == -1 ? null : DS_NguyenLieu[i].saoChep();
+    }
+    // them ban sao cua nguyen lieu ben ngoai vao danh sach
     public boolean themVaoDanhSach(NguyenLieu nl) {
-        if (nl == null || nl.getMa().isEmpty()) return false;
-        return them(nl.saoChep()) != null;
+        if(nl == null || nl.getMa().isEmpty()) return false;
+        return them(nl.saoChep());
+    }
+    public NguyenLieu docPhanTu(int index) {return DS_NguyenLieu[index].saoChep();}
+    // cap nhat so luong nguyen lieu theo ma (dat thanh so luong moi)
+    public boolean capNhatSoLuong(String ma, int soLuongMoi) {
+        if(ma == null || ma.trim().isEmpty()) return false;
+        int i = viTriNguyenLieu(ma);
+        return i != -1 && DS_NguyenLieu[i].setSoLuong(soLuongMoi);
     }
 
-    public NguyenLieu docPhanTu(int index) { return DS_NguyenLieu[index].saoChep(); }
-
-    public DanhSachNguyenLieu timKiemTheoTen(String tenNguyenLieu) {
+    // tim theo ma (khop chinh xac, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    public DanhSachNguyenLieu timKiemTheoMa(String ma) {
         DanhSachNguyenLieu dsTam = new DanhSachNguyenLieu();
-        for (int i = 0; i < soLuong; i++) {
-            if (DS_NguyenLieu[i] != null && DS_NguyenLieu[i].getTen().equalsIgnoreCase(tenNguyenLieu))
+        for(int i = 0; i < soLuong; i++)
+            if(DS_NguyenLieu[i] != null && DS_NguyenLieu[i].getMa().equalsIgnoreCase(ma))
                 dsTam.them(DS_NguyenLieu[i].saoChep());
+        return dsTam.soLuong == 0 ? null : dsTam;
+    }
+    // tim theo ten (chi can chua tu khoa, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    public DanhSachNguyenLieu timKiemTheoTen(String ten) {
+        DanhSachNguyenLieu dsTam = new DanhSachNguyenLieu();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NguyenLieu[i] == null) continue;
+            NguyenLieu x = DS_NguyenLieu[i];
+            if(chuaTuKhoa(x.getTen(), ten))
+                dsTam.them(x.saoChep());
         }
-        if (dsTam.soLuong == 0) return null;
-        return dsTam;
+        return dsTam.soLuong == 0 ? null : dsTam;
     }
-    public boolean capNhatSoLuong(String maNL, int soLuongMoi){
-        if (maNL == null || maNL.trim().isEmpty()) return false;
-        int viTri = timKiemViTriNguyenLieu(maNL);
-        if (viTri == -1 || DS_NguyenLieu[viTri] == null) return false;
-        return DS_NguyenLieu[viTri].setSoLuong(soLuongMoi);
-    }
+
     // ------------------------------------
     // cac phuong thuc giao dien
     @Override
     public void nhapTimKiem() {
         System.out.println("**** Tim kiem nguyen lieu ****");
-        String maNL = NhapChuan.docChuoi("Ma nguyen lieu can tim");
-        int viTriPhieu = timKiemViTriNguyenLieu(maNL); 
-        if(viTriPhieu == -1)
-            System.out.println("Khong tim thay nguyen lieu nay");
-        else {
-            DanhSachNguyenLieu dsTam = new DanhSachNguyenLieu();
-            dsTam.them((DS_NguyenLieu[viTriPhieu]));
-            dsTam.xuat();
+        System.out.println("1: Tim theo ma\n2: Tim theo ten");
+        int luaChon;
+        while((luaChon = NhapChuan.docSoNguyen("Nhap Lua Chon")) != 1 && luaChon != 2)
+            System.out.println(">> Lua chon khong hop le");
+        DanhSachNguyenLieu ketQua = (luaChon == 1)
+            ? timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nguyen lieu can tim"))
+            : timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nguyen lieu can tim"));
+        if(ketQua == null) {
+            System.out.println(">> Khong tim thay nguyen lieu nao");
+            NhapChuan.docChuoi("Enter de quay lai");
         }
+        else ketQua.xuat();
     }
 
     // them, sua, xoa
@@ -159,54 +140,48 @@ public class DanhSachNguyenLieu implements IDSMoHinh {
         System.out.println("****bat dau nhap danh sach****");
         int nhapThem = NhapChuan.docSoNguyenKhongAm("So luong nguyen lieu muon them");
         DS_NguyenLieu = Arrays.copyOf(DS_NguyenLieu, soLuong + nhapThem);
-        for (int i = 0; i < nhapThem; i++) {
+        for(int i = 0; i < nhapThem; i++) {
             System.out.println("---------------------");
-            String maNL;
-            while (kiemTraMa(maNL = NhapChuan.docChuoiKhongRong("Nhap ma nguyen lieu")))
-                System.out.println(">> ma nay da ton tai, vui long nhap ma khac !!!");
-            NguyenLieu nlMoi = new NguyenLieu(maNL);
+            String maMoi;
+            while(kiemTraMa(maMoi = NhapChuan.docChuoiKhongRong("Nhap ma nguyen lieu")))
+                System.out.println(">> Ma nguyen lieu nay da ton tai, vui long nhap ma khac !!!");
+            NguyenLieu nlMoi = new NguyenLieu();
+            nlMoi.setMa(maMoi);
             nlMoi.nhap();
             them(nlMoi);
         }
         System.out.println("****Ket thuc nhap danh sach****");
         NhapChuan.docChuoi("Enter de quay lai");
     }
-
     @Override
     public void sua() {
         do {
-            if (sua(NhapChuan.docChuoiKhongRong("Nhap ma nguyen lieu")) == null)
-                System.out.println(">> Nguyen lieu nay khong ton tai trong danh sach");
-            else System.out.println(">> Sua thanh cong");
-            System.out.println("Co tiep tuc nhap sua them nguyen lieu khac khong?");
-        } while (NhapChuan.docYesNo("", false));
+            int i = viTriNguyenLieu(NhapChuan.docChuoiKhongRong("Nhap ma nguyen lieu muon sua"));
+            if(i == -1) System.out.println(">> Nguyen lieu nay khong ton tai trong danh sach");
+            else {DS_NguyenLieu[i].nhap(); System.out.println(">> Sua thanh cong");}
+        } while(NhapChuan.docYesNo("Co muon sua tiep hay khong", false));
     }
-
     @Override
     public void xoa() {
         do {
-            if (!xoa(NhapChuan.docChuoiKhongRong("Nhap ma nguyen lieu")))
-                System.out.println(">> Khong tim thay nguyen lieu can xoa");
-            else System.out.println(">> Xoa thanh cong");
-            System.out.println("Co tiep tuc xoa cac nguyen lieu khac khong?");
-        } while (NhapChuan.docYesNo("", false));
+            int i = viTriNguyenLieu(NhapChuan.docChuoiKhongRong("Nhap ma nguyen lieu muon xoa"));
+            if(i == -1) System.out.println(">> Khong tim thay nguyen lieu can xoa");
+            else {
+                for(; i < soLuong - 1; i++) DS_NguyenLieu[i] = DS_NguyenLieu[i + 1];
+                DS_NguyenLieu[--soLuong] = null;
+                System.out.println(">> Xoa thanh cong");
+            }
+        } while(NhapChuan.docYesNo("Co muon xoa tiep hay khong", false));
     }
 
-    // xuat danh sach voi cac dong du lieu duoc fomat bang
+    // xuat danh sach voi cac dong du lieu duoc format bang
     @Override
     public void xuat() {
-        String[][] bangNguyenLieu = new String[soLuong + 1][];
-        bangNguyenLieu[0] = new String[] { "Ma", "Ten", "Don vi", "Don gia", "So luong" };
-        for (int i = 0; i < soLuong; i++) {
-            bangNguyenLieu[i + 1] = new String[] {
-                DS_NguyenLieu[i].getMa(),
-                DS_NguyenLieu[i].getTen(),
-                DS_NguyenLieu[i].getDonVi(),
-                String.format("%.1f",DS_NguyenLieu[i].getDonGia()),
-                String.valueOf(DS_NguyenLieu[i].getSoLuong())
-            };
-        }
-        FormatBang.inBangDuLieu("DANH SACH NGUYEN LIEU", bangNguyenLieu);
+        String[][] bang = new String[soLuong + 1][];
+        bang[0] = new String[] {"Ma", "Ten", "Don vi", "Don gia", "So luong"};
+        for(int i = 0; i < soLuong; i++)
+            bang[i + 1] = DS_NguyenLieu[i].xuatMangDuLieu();
+        FormatBang.inBangDuLieu("DANH SACH NGUYEN LIEU", bang);
         System.out.println("So luong: " + soLuong);
         NhapChuan.docChuoi("Enter de quay lai");
     }

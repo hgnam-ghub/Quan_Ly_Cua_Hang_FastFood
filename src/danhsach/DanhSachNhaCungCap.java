@@ -17,25 +17,17 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
     private NhaCungCap[] DS_NhaCungCap;
     private int soLuong;
 
-    public DanhSachNhaCungCap() {
-        soLuong = 0;
-        DS_NhaCungCap = new NhaCungCap[soLuong];
-    }
-
+    public DanhSachNhaCungCap() {soLuong = 0; DS_NhaCungCap = new NhaCungCap[soLuong];}
     public DanhSachNhaCungCap(DanhSachNhaCungCap DS_NCC) {
-        soLuong = DS_NCC.soLuong;
-        DS_NhaCungCap = new NhaCungCap[soLuong];
-        for (int i = 0; i < soLuong; i++)
+        soLuong = DS_NCC.soLuong; DS_NhaCungCap = new NhaCungCap[soLuong];
+        for(int i = 0; i < soLuong; i++)
             DS_NhaCungCap[i] = DS_NCC.DS_NhaCungCap[i].saoChep();
     }
 
-    // sao chep 1 ra danh sach moi
     @Override
-    public DanhSachNhaCungCap saoChep() { return new DanhSachNhaCungCap(this); }
-
-    // doc so luong cua danh sach
+    public DanhSachNhaCungCap saoChep() {return new DanhSachNhaCungCap(this);}
     @Override
-    public int getSoLuong() { return soLuong; }
+    public int getSoLuong() {return soLuong;}
 
     // ======================================================
     // ghi du lieu danh sach xuong file
@@ -43,93 +35,78 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
     public void luuFile() throws IOException {
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSNCC));
         dos.writeInt(soLuong);
-        for (int i = 0; i < soLuong; i++) {
+        for(int i = 0; i < soLuong; i++)
             DS_NhaCungCap[i].ghiFile(dos);
-        }
         dos.close();
     }
-
     // doc du lieu danh sach vao chuong trinh
     @Override
     public void docFile() throws IOException {
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSNCC));
-        soLuong = dis.readInt();
-        if (DS_NhaCungCap.length < soLuong) DS_NhaCungCap = new NhaCungCap[soLuong];
-        for (int i = 0; i < soLuong; i++) {
-            NhaCungCap ncc = new NhaCungCap("");
-            ncc.docFile(dis);
-            DS_NhaCungCap[i] = ncc;
+        soLuong = dis.readInt(); if(DS_NhaCungCap.length < soLuong) DS_NhaCungCap = new NhaCungCap[soLuong];
+        for(int i = 0; i < soLuong; i++) {
+            DS_NhaCungCap[i] = new NhaCungCap();
+            DS_NhaCungCap[i].docFile(dis);
         }
         dis.close();
     }
 
     // ======================================================
-    // phuong thuc noi bo, dung de tao chuoi xu ly cho gon, dau vao phai duoc kiem tra truoc
-
-    // tim vi tri nha cung cap
-    private int timKiemViTriNhaCungCap(String maNCC) {
-        for (int i = 0; i < soLuong; i++)
-            if (DS_NhaCungCap[i] != null && DS_NhaCungCap[i].getMa().equals(maNCC)) return i;
-        return -1;
-    }
-
-    // them, sua, xoa 1 nha cung cap
-    private NhaCungCap them(NhaCungCap ncc) {
-        if (kiemTraMa(ncc.getMa())) return null;
-        if (soLuong == DS_NhaCungCap.length) DS_NhaCungCap = Arrays.copyOf(DS_NhaCungCap, soLuong + 1);
+    // phuong thuc noi bo
+    private boolean them(NhaCungCap ncc) {
+        if(kiemTraMa(ncc.getMa())) return false;
+        if(soLuong == DS_NhaCungCap.length) DS_NhaCungCap = Arrays.copyOf(DS_NhaCungCap, soLuong + 1);
         DS_NhaCungCap[soLuong++] = ncc;
-        return ncc;
-    }
-
-    private NhaCungCap sua(String maNCC) {
-        int viTri = timKiemViTriNhaCungCap(maNCC);
-        if (viTri == -1) return null;
-        DS_NhaCungCap[viTri].nhap();
-        return DS_NhaCungCap[viTri];
-    }
-
-    private boolean xoa(String maNCC) {
-        int viTri = timKiemViTriNhaCungCap(maNCC);
-        if (viTri == -1) return false;
-        for (int i = viTri; i < soLuong - 1; i++)
-            DS_NhaCungCap[i] = DS_NhaCungCap[i + 1];
-        DS_NhaCungCap[--soLuong] = null;
         return true;
+    }
+    // kiem tra chuoi goc co chua tu khoa hay khong (khong phan biet hoa thuong)
+    private static boolean chuaTuKhoa(String chuoiGoc, String tuKhoa) {
+        return chuoiGoc.toLowerCase().contains(tuKhoa.toLowerCase());
     }
 
     // ======================================================
     // cac phuong thuc giao tiep ra ben ngoai
-
-    // kiem tra ma nay da ton tai trong danh sach chua, co roi thi tra ve true, chua thi false
-    public boolean kiemTraMa(String maNCC) {
-        if (maNCC == null || maNCC.isEmpty()) return false;
-        return (timKiemViTriNhaCungCap(maNCC) != -1);
+    public int viTriNhaCungCap(String ma) {
+        for(int i = 0; i < soLuong; i++)
+            if(DS_NhaCungCap[i] != null && DS_NhaCungCap[i].getMa().equals(ma)) return i;
+        return -1;
     }
-
-    // tra ra ban sao cua nha cung cap
-    public NhaCungCap timKiemMa(String maNCC) {
-        if (maNCC == null || maNCC.isEmpty()) return null;
-        int viTriNCC = timKiemViTriNhaCungCap(maNCC);
-        if (viTriNCC == -1) return null;
-        return DS_NhaCungCap[viTriNCC].saoChep();
+    // kiem tra ma nay da ton tai trong danh sach chua
+    public boolean kiemTraMa(String ma) {
+        if(ma == null || ma.isEmpty()) return false;
+        return viTriNhaCungCap(ma) != -1;
     }
-
-    // them ban sao cua nha cung cap ben ngoai vo danh sach
+    // tra ra ban sao cua nha cung cap theo ma
+    public NhaCungCap timKiemMa(String ma) {
+        if(ma == null || ma.isEmpty()) return null;
+        int i = viTriNhaCungCap(ma);
+        return i == -1 ? null : DS_NhaCungCap[i].saoChep();
+    }
+    // them ban sao cua nha cung cap ben ngoai vao danh sach
     public boolean themVaoDanhSach(NhaCungCap ncc) {
-        if (ncc == null || ncc.getMa().isEmpty()) return false;
-        return them(ncc.saoChep()) != null;
+        if(ncc == null || ncc.getMa().isEmpty()) return false;
+        return them(ncc.saoChep());
     }
+    public NhaCungCap docPhanTu(int index) {return DS_NhaCungCap[index].saoChep();}
 
-    public NhaCungCap docPhanTu(int index) { return DS_NhaCungCap[index].saoChep(); }
-
-    public DanhSachNhaCungCap timKiemTheoTen(String tenNhaCungCap) {
+    // tim theo ma (khop chinh xac, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    public DanhSachNhaCungCap timKiemTheoMa(String ma) {
         DanhSachNhaCungCap dsTam = new DanhSachNhaCungCap();
-        for (int i = 0; i < soLuong; i++) {
-            if (DS_NhaCungCap[i] != null && DS_NhaCungCap[i].getTen().equalsIgnoreCase(tenNhaCungCap))
+        for(int i = 0; i < soLuong; i++)
+            if(DS_NhaCungCap[i] != null && DS_NhaCungCap[i].getMa().equalsIgnoreCase(ma))
                 dsTam.them(DS_NhaCungCap[i].saoChep());
+        return dsTam.soLuong == 0 ? null : dsTam;
+    }
+    // tim theo ten (chi can chua tu khoa, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    public DanhSachNhaCungCap timKiemTheoTen(String ten) {
+        DanhSachNhaCungCap dsTam = new DanhSachNhaCungCap();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NhaCungCap[i] == null) continue;
+            NhaCungCap x = DS_NhaCungCap[i];
+            if(chuaTuKhoa(x.getHo() + " " + x.getTen(), ten))
+                dsTam.them(x.saoChep());
         }
-        if (dsTam.soLuong == 0) return null;
-        return dsTam;
+        return dsTam.soLuong == 0 ? null : dsTam;
     }
 
     // ------------------------------------
@@ -137,15 +114,18 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
     @Override
     public void nhapTimKiem() {
         System.out.println("**** Tim kiem nha cung cap ****");
-        String maNCC = NhapChuan.docChuoi("Ma nha cung cap can tim");
-        int viTriPhieu = timKiemViTriNhaCungCap(maNCC); 
-        if(viTriPhieu == -1)
-            System.out.println("Khong tim thay nha cung cap nay");
-        else {
-            DanhSachNhaCungCap dsTam = new DanhSachNhaCungCap();
-            dsTam.them((DS_NhaCungCap[viTriPhieu]));
-            dsTam.xuat();
+        System.out.println("1: Tim theo ma\n2: Tim theo ten");
+        int luaChon;
+        while((luaChon = NhapChuan.docSoNguyen("Nhap Lua Chon")) != 1 && luaChon != 2)
+            System.out.println(">> Lua chon khong hop le");
+        DanhSachNhaCungCap ketQua = (luaChon == 1)
+            ? timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"))
+            : timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nha cung cap can tim"));
+        if(ketQua == null) {
+            System.out.println(">> Khong tim thay nha cung cap nao");
+            NhapChuan.docChuoi("Enter de quay lai");
         }
+        else ketQua.xuat();
     }
 
     // them, sua, xoa
@@ -154,55 +134,48 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
         System.out.println("****bat dau nhap danh sach****");
         int nhapThem = NhapChuan.docSoNguyenKhongAm("So luong nha cung cap muon them");
         DS_NhaCungCap = Arrays.copyOf(DS_NhaCungCap, soLuong + nhapThem);
-        for (int i = 0; i < nhapThem; i++) {
+        for(int i = 0; i < nhapThem; i++) {
             System.out.println("---------------------");
-            String maNCC;
-            while (kiemTraMa(maNCC = NhapChuan.docChuoiKhongRong("Nhap ma nha cung cap")))
-                System.out.println(">> ma nay da ton tai, vui long nhap ma khac !!!");
-            NhaCungCap nccMoi = new NhaCungCap(maNCC);
+            String maMoi;
+            while(kiemTraMa(maMoi = NhapChuan.docChuoiKhongRong("Nhap ma nha cung cap")))
+                System.out.println(">> Ma nha cung cap nay da ton tai, vui long nhap ma khac !!!");
+            NhaCungCap nccMoi = new NhaCungCap();
+            nccMoi.setMa(maMoi);
             nccMoi.nhap();
             them(nccMoi);
         }
         System.out.println("****Ket thuc nhap danh sach****");
         NhapChuan.docChuoi("Enter de quay lai");
     }
-
     @Override
     public void sua() {
         do {
-            if (sua(NhapChuan.docChuoiKhongRong("Nhap ma nha cung cap")) == null)
-                System.out.println(">> Nha cung cap nay khong ton tai trong danh sach");
-            else System.out.println(">> Sua thanh cong");
-            System.out.println("Co tiep tuc nhap sua them nha cung cap khac khong?");
-        } while (NhapChuan.docYesNo("", false));
+            int i = viTriNhaCungCap(NhapChuan.docChuoiKhongRong("Nhap ma nha cung cap muon sua"));
+            if(i == -1) System.out.println(">> Nha cung cap nay khong ton tai trong danh sach");
+            else {DS_NhaCungCap[i].nhap(); System.out.println(">> Sua thanh cong");}
+        } while(NhapChuan.docYesNo("Co muon sua tiep hay khong", false));
     }
-
     @Override
     public void xoa() {
         do {
-            if (!xoa(NhapChuan.docChuoiKhongRong("Nhap ma nha cung cap")))
-                System.out.println(">> Khong tim thay nha cung cap can xoa");
-            else System.out.println(">> Xoa thanh cong");
-            System.out.println("Co tiep tuc xoa cac nha cung cap khac khong?");
-        } while (NhapChuan.docYesNo("", false));
+            int i = viTriNhaCungCap(NhapChuan.docChuoiKhongRong("Nhap ma nha cung cap muon xoa"));
+            if(i == -1) System.out.println(">> Khong tim thay nha cung cap can xoa");
+            else {
+                for(; i < soLuong - 1; i++) DS_NhaCungCap[i] = DS_NhaCungCap[i + 1];
+                DS_NhaCungCap[--soLuong] = null;
+                System.out.println(">> Xoa thanh cong");
+            }
+        } while(NhapChuan.docYesNo("Co muon xoa tiep hay khong", false));
     }
 
-    // xuat danh sach voi cac dong du lieu duoc fomat bang
+    // xuat danh sach voi cac dong du lieu duoc format bang
     @Override
     public void xuat() {
-        String[][] bangNhaCungCap = new String[soLuong + 1][];
-        bangNhaCungCap[0] = new String[] { "Ma", "Ho", "Ten", "Dia chi", "So dien thoai", "Email" };
-        for (int i = 0; i < soLuong; i++) {
-            bangNhaCungCap[i + 1] = new String[] {
-                DS_NhaCungCap[i].getMa(),
-                DS_NhaCungCap[i].getHo(),
-                DS_NhaCungCap[i].getTen(),
-                DS_NhaCungCap[i].getDiaChi(),
-                DS_NhaCungCap[i].getSoDienThoai(),
-                DS_NhaCungCap[i].getEmail()
-            };
-        }
-        FormatBang.inBangDuLieu("DANH SACH NHA CUNG CAP", bangNhaCungCap);
+        String[][] bang = new String[soLuong + 1][];
+        bang[0] = new String[] {"Ma", "Ho", "Ten", "Dia chi", "So dien thoai", "Email"};
+        for(int i = 0; i < soLuong; i++)
+            bang[i + 1] = DS_NhaCungCap[i].xuatMangDuLieu();
+        FormatBang.inBangDuLieu("DANH SACH NHA CUNG CAP", bang);
         System.out.println("So luong: " + soLuong);
         NhapChuan.docChuoi("Enter de quay lai");
     }
