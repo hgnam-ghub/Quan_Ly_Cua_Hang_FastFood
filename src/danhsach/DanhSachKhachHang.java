@@ -119,7 +119,7 @@ public class DanhSachKhachHang implements IDSMoHinh {
         String maKH=NhapChuan.docChuoiKhongRong("Ma khach hang can tim: ").trim();
         DanhSachKhachHang dsTam=new DanhSachKhachHang();
         for(int i=0;i<soLuong;i++)
-            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getMa()!=null && DS_KhachHang[i].getMa().trim().toLowerCase().contains(maKH))
+            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getMa()!=null && DS_KhachHang[i].getMa().equals(maKH))
                 dsTam.them(DS_KhachHang[i]);
         return (dsTam.soLuong == 0) ? null:dsTam;
     }
@@ -128,7 +128,7 @@ public class DanhSachKhachHang implements IDSMoHinh {
         String tenKH=NhapChuan.docChuoiKhongRong("Ten khach hang can tim: ").trim().toLowerCase();
         DanhSachKhachHang dsTam=new DanhSachKhachHang();
         for(int i=0;i<soLuong;i++)
-            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getTen()!=null && DS_KhachHang[i].getTen().trim().toLowerCase().contains(tenKH))
+            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getTen()!=null && DS_KhachHang[i].getTen().trim().equalsIgnoreCase(tenKH))
                 dsTam.them(DS_KhachHang[i]);
         return (dsTam.soLuong == 0) ? null:dsTam;
     }
@@ -137,7 +137,7 @@ public class DanhSachKhachHang implements IDSMoHinh {
         String hoKH=NhapChuan.docChuoiKhongRong("Ho khach hang can tim: ").trim().toLowerCase();
         DanhSachKhachHang dsTam=new DanhSachKhachHang();
         for(int i=0;i<soLuong;i++)
-            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getHo()!=null && DS_KhachHang[i].getHo().trim().toLowerCase().contains(hoKH))
+            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getHo()!=null && DS_KhachHang[i].getHo().trim().equalsIgnoreCase(hoKH))
                 dsTam.them(DS_KhachHang[i]);
         return (dsTam.soLuong == 0) ? null:dsTam;
     }
@@ -146,7 +146,7 @@ public class DanhSachKhachHang implements IDSMoHinh {
         String sdt = NhapChuan.docChuoiKhongRong("So dien thoai can tim").trim();
         DanhSachKhachHang dsTam = new DanhSachKhachHang();
         for (int i = 0; i < soLuong; i++) 
-            if (DS_KhachHang[i] != null && DS_KhachHang[i].getSoDienThoai() != null && DS_KhachHang[i].getSoDienThoai().contains(sdt)) 
+            if (DS_KhachHang[i] != null && DS_KhachHang[i].getSoDienThoai() != null && DS_KhachHang[i].getSoDienThoai().equalsIgnoreCase(sdt)) 
                 dsTam.them(DS_KhachHang[i]);
         return (dsTam.soLuong == 0) ? null : dsTam;
     }
