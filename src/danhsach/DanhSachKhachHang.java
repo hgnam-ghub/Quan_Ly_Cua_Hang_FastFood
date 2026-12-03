@@ -119,7 +119,7 @@ public class DanhSachKhachHang implements IDSMoHinh {
         String maKH=NhapChuan.docChuoiKhongRong("Ma khach hang can tim: ").trim();
         DanhSachKhachHang dsTam=new DanhSachKhachHang();
         for(int i=0;i<soLuong;i++)
-            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getMa()!=null && DS_KhachHang[i].getMa().equals(maKH))
+            if(DS_KhachHang[i]!=null && DS_KhachHang[i].getMa()!=null && DS_KhachHang[i].getMa().equalsIgnoreCase(maKH))
                 dsTam.them(DS_KhachHang[i]);
         return (dsTam.soLuong == 0) ? null:dsTam;
     }
