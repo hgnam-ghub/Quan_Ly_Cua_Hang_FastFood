@@ -4,19 +4,21 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
+import rangbuoc.IMoHinh;
 import tienich.NhapChuan;
 
-public final class NhanVien {
-    String ma;
-    String ho;
-    String ten;
-    String chucVu;
-    String soDienThoai;
-    String gioiTinh;
-    double luongCoBan;
-    double tongTienDaBan;
+public class NhanVien implements IMoHinh {
+    private String ma;
+    private String ho;
+    private String ten;
+    private String chucVu;
+    private String soDienThoai;
+    private String gioiTinh;
+    private double luongCoBan;
+    private double tongTienDaBan;
 
-    public NhanVien(String ma, String ho, String ten, String chucVu, String soDienThoai, String gioiTinh, double luongCoBan, double tongCongBan) {
+    public NhanVien() {this("", "khong co", "khong co", "khong co", "khong co", "nam", 0, 0);}
+    public NhanVien(String ma, String ho, String ten, String chucVu, String soDienThoai, String gioiTinh, double luongCoBan, double tongTienDaBan) {
         this.ma = ma;
         this.ho = ho;
         this.ten = ten;
@@ -24,37 +26,42 @@ public final class NhanVien {
         this.soDienThoai = soDienThoai;
         this.gioiTinh = gioiTinh;
         this.luongCoBan = luongCoBan;
-        this.tongTienDaBan = tongCongBan;
+        this.tongTienDaBan = tongTienDaBan;
     }
-    public NhanVien(String ma) {
-        this(ma, "khong co", "khong co", "khong co", "khong co", "nam", 0, 0);
-    }
-    public NhanVien(String ma, NhanVien nv) {
-        this(ma, nv.ho, nv.ten, nv.chucVu, nv.soDienThoai, nv.gioiTinh, nv.luongCoBan, nv.tongTienDaBan);
-    }
-    public NhanVien(NhanVien nv) { this(nv.ma, nv); }
-    public NhanVien saoChep() {
-        return new NhanVien(this);
-    }
-    public NhanVien saoChepVoiMaMoi(String maMoi) {
-        return new NhanVien(maMoi, this);
-    }
+    public NhanVien(NhanVien nv) {this(nv.ma, nv.ho, nv.ten, nv.chucVu, nv.soDienThoai, nv.gioiTinh, nv.luongCoBan, nv.tongTienDaBan);}
 
+    @Override
+    public NhanVien saoChep() {return new NhanVien(this);}
+
+    @Override
     public void nhap() {
-        this.ho = NhapChuan.docChuoiKhongRong("Nhap ho nhan vien");
-        this.ten = NhapChuan.docChuoiKhongRong("Nhap ten nhan vien");
-        this.chucVu = NhapChuan.docChuoiKhongRong("Nhap chuc vu");
-        this.soDienThoai = NhapChuan.docChuoiKhongRong("Nhap so dien thoai");
-        this.gioiTinh = NhapChuan.docChuoiKhongRong("Nhap gioi tinh");
-        this.luongCoBan = NhapChuan.docSoThucKhongAm("Nhap luong co ban");
-        this.tongTienDaBan = NhapChuan.docSoThucKhongAm("Nhap tong tien da ban");
+        System.out.println("Nhap thong tin cho nhan vien co ma: " + ma);
+        setHo(NhapChuan.docChuoiKhongRong("Ho"));
+        setTen(NhapChuan.docChuoiKhongRong("Ten"));
+        setChucVu(NhapChuan.docChuoiKhongRong("Chuc vu"));
+        setSoDienThoai(NhapChuan.docChuoiKhongRong("So dien thoai"));
+        setGioiTinh(NhapChuan.docChuoiKhongRong("Gioi tinh"));
+        setLuongCoBan(NhapChuan.docSoThucKhongAm("Luong co ban"));
+        setTongTienDaBan(NhapChuan.docSoThucKhongAm("Tong tien da ban"));
     }
-
+    @Override
     public void xuat() {
-        System.out.printf("Ma NV: %s | Ho ten: %s %s | Chuc vu: %s | SDT: %s | Gioi tinh: %s | Luong CB: %.2f | Tong ban: %.2f\n", 
-            ma, ho, ten, chucVu, soDienThoai, gioiTinh, luongCoBan, tongTienDaBan);
+        System.out.println("Ma: " + ma);
+        System.out.println("Ho: " + ho);
+        System.out.println("Ten: " + ten);
+        System.out.println("Chuc Vu: " + chucVu);
+        System.out.println("So Dien Thoai: " + soDienThoai);
+        System.out.println("Gioi Tinh: " + gioiTinh);
+        System.out.println("Luong Co Ban: " + luongCoBan);
+        System.out.println("Tong Tien Da Ban: " + tongTienDaBan);
     }
 
+    @Override
+    public String[] xuatMangDuLieu() {
+        return new String[]{ma, ho, ten, chucVu, soDienThoai, gioiTinh, String.format("%,.1f", luongCoBan), String.format("%.1f", tongTienDaBan)};
+    }
+
+    @Override
     public void ghiFile(DataOutputStream dos) throws IOException {
         dos.writeUTF(ma);
         dos.writeUTF(ho);
@@ -65,65 +72,65 @@ public final class NhanVien {
         dos.writeDouble(luongCoBan);
         dos.writeDouble(tongTienDaBan);
     }
-
+    @Override
     public void docFile(DataInputStream dis) throws IOException {
-        this.ma = dis.readUTF();
-        this.ho = dis.readUTF();
-        this.ten = dis.readUTF();
-        this.chucVu = dis.readUTF();
-        this.soDienThoai = dis.readUTF();
-        this.gioiTinh = dis.readUTF();
-        this.luongCoBan = dis.readDouble();
-        this.tongTienDaBan = dis.readDouble();
+        ma = dis.readUTF();
+        ho = dis.readUTF();
+        ten = dis.readUTF();
+        chucVu = dis.readUTF();
+        soDienThoai = dis.readUTF();
+        gioiTinh = dis.readUTF();
+        luongCoBan = dis.readDouble();
+        tongTienDaBan = dis.readDouble();
     }
 
-    public String getMa() {return ma;}
-    public String getHo() {return ho;}
-    public String getTen() {return ten;}
-    public String getChucVu() {return chucVu;}
-    public String getSoDienThoai() {return soDienThoai;}
-    public String getGioiTinh() {return gioiTinh;}
-    public double getLuongCoBan() {return luongCoBan;}
-    public double getTongTienDaBan() {return tongTienDaBan;}
+    public final String getMa() {return ma;}
+    public final String getHo() {return ho;}
+    public final String getTen() {return ten;}
+    public final String getChucVu() {return chucVu;}
+    public final String getSoDienThoai() {return soDienThoai;}
+    public final String getGioiTinh() {return gioiTinh;}
+    public final double getLuongCoBan() {return luongCoBan;}
+    public final double getTongTienDaBan() {return tongTienDaBan;}
 
-    public boolean setMa(String maMoi) {
+    public final boolean setMa(String maMoi) {
         if(maMoi == null || maMoi.trim().isEmpty()) return false;
-        this.ma = maMoi;
+        ma = maMoi;
         return true;
     }
-    public boolean setHo(String hoMoi) {
+    public final boolean setHo(String hoMoi) {
         if(hoMoi == null || hoMoi.trim().isEmpty()) return false;
-        this.ho = hoMoi;
+        ho = hoMoi;
         return true;
     }
-    public boolean setTen(String tenMoi) {
+    public final boolean setTen(String tenMoi) {
         if(tenMoi == null || tenMoi.trim().isEmpty()) return false;
-        this.ten = tenMoi;
+        ten = tenMoi;
         return true;
     }
-    public boolean setChucVu(String chucVuMoi) {
+    public final boolean setChucVu(String chucVuMoi) {
         if(chucVuMoi == null || chucVuMoi.trim().isEmpty()) return false;
-        this.chucVu = chucVuMoi;
+        chucVu = chucVuMoi;
         return true;
     }
-    public boolean setSoDienThoai(String soDienThoaiMoi) {
+    public final boolean setSoDienThoai(String soDienThoaiMoi) {
         if(soDienThoaiMoi == null || soDienThoaiMoi.trim().isEmpty()) return false;
-        this.soDienThoai = soDienThoaiMoi;
+        soDienThoai = soDienThoaiMoi;
         return true;
     }
-    public boolean setGioiTinh(String gioiTinhMoi) {
+    public final boolean setGioiTinh(String gioiTinhMoi) {
         if(gioiTinhMoi == null || gioiTinhMoi.trim().isEmpty()) return false;
-        this.gioiTinh = gioiTinhMoi;
+        gioiTinh = gioiTinhMoi;
         return true;
     }
-    public boolean setLuongCoBan(double luongCoBanMoi) {
+    public final boolean setLuongCoBan(double luongCoBanMoi) {
         if(luongCoBanMoi < 0) return false;
-        this.luongCoBan = luongCoBanMoi;
+        luongCoBan = luongCoBanMoi;
         return true;
     }
-    public boolean setTongTienDaBan(double tongTienMoi) {
+    public final boolean setTongTienDaBan(double tongTienMoi) {
         if(tongTienMoi < 0) return false;
-        this.tongTienDaBan = tongTienMoi;
+        tongTienDaBan = tongTienMoi;
         return true;
     }
 }
