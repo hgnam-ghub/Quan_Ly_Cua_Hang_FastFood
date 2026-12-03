@@ -5,6 +5,7 @@ import java.io.DataOutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.Arrays;
 
 import mohinh.HoaDon;
@@ -60,12 +61,13 @@ public class DanhSachHoaDon implements IDSMoHinh {
         dis.close();
     }
     private int timKiemViTriHoaDon(String maHD) {
+        if(maHD == null) return -1;
         for(int i = 0; i < soLuong; i++)
             if(DS_HoaDon[i].getMaHD().equals(maHD)) return i;
         return -1;
     }
     private boolean them(HoaDon hd) {
-        if(kiemTraMa(hd.getMaHD())) return false;
+        if(hd==null || kiemTraMa(hd.getMaHD())) return false;
         if(soLuong == DS_HoaDon.length) DS_HoaDon = Arrays.copyOf(DS_HoaDon, soLuong+1);
         DS_HoaDon[soLuong++] = hd.saoChep();
         return true;
@@ -78,19 +80,6 @@ public class DanhSachHoaDon implements IDSMoHinh {
         for(int i = 0; i < soLuong; i++)
             if(DS_HoaDon[i].getMaHD().equals(maHD)) return true;
         return false;
-    }
-    @Override
-    public void nhapTimKiem() {
-        System.out.println("**** Tim kiem hoa don ****");
-        String maHD = NhapChuan.docChuoi("Ma hoa don can tim");
-        int viTriHD = timKiemViTriHoaDon(maHD); 
-        if(viTriHD == -1)
-            System.out.println("Khong tim thay hoa don nay");
-        else {
-            DanhSachHoaDon dsTam = new DanhSachHoaDon();
-            dsTam.them((DS_HoaDon[viTriHD]));
-            dsTam.xuat();
-        }
     }
     @Override
     public void them() {
@@ -130,19 +119,106 @@ public class DanhSachHoaDon implements IDSMoHinh {
             DS_HoaDon[--soLuong]=null;
         } while (NhapChuan.docYesNo("Co muon xoa tiep hay khong", false));
     }
-
-    public DanhSachHoaDon timKiemTheoMaNV(String maNV) {
+    //tim kiem theo cac truong
+    public DanhSachHoaDon timKiemTheoMaHD() {
+        System.out.println("**** Tim kiem hoa don ****");
+        String maHD=NhapChuan.docChuoiKhongRong("Ma hoa don can tim: ").trim();
         DanhSachHoaDon dsTam = new DanhSachHoaDon();
         for (int i = 0; i < soLuong; i++)
-            if (DS_HoaDon[i] != null && DS_HoaDon[i].getMaHD().equals(maNV)) 
+            if (DS_HoaDon[i] != null && DS_HoaDon[i].getMaHD()!=null && DS_HoaDon[i].getMaHD().equalsIgnoreCase(maHD)) 
                 dsTam.them(DS_HoaDon[i]);
         return (dsTam.soLuong == 0) ? null : dsTam;
     }
-    public DanhSachHoaDon timKiemTheoMaKH(String maKH) {
+    public DanhSachHoaDon timKiemTheoMaNV() {
+        System.out.println("**** Tim kiem hoa don ****");
+        String maNV=NhapChuan.docChuoiKhongRong("Ma nhan vien can tim: ").trim();
         DanhSachHoaDon dsTam = new DanhSachHoaDon();
         for (int i = 0; i < soLuong; i++)
-            if (DS_HoaDon[i] != null && DS_HoaDon[i].getMaKH().equals(maKH)) 
+            if (DS_HoaDon[i] != null && DS_HoaDon[i].getMaNV()!=null && DS_HoaDon[i].getMaNV().equalsIgnoreCase(maNV)) 
                 dsTam.them(DS_HoaDon[i]);
         return (dsTam.soLuong == 0) ? null : dsTam;
+    }
+    public DanhSachHoaDon timKiemTheoMaKH() {
+        System.out.println("**** Tim kiem hoa don ****");
+        String maKH=NhapChuan.docChuoiKhongRong("Ma khach hang can tim: ").trim();
+        DanhSachHoaDon dsTam = new DanhSachHoaDon();
+        for (int i = 0; i < soLuong; i++)
+            if (DS_HoaDon[i] != null && DS_HoaDon[i].getMaKH()!= null && DS_HoaDon[i].getMaKH().equalsIgnoreCase(maKH)) 
+                dsTam.them(DS_HoaDon[i]);
+        return (dsTam.soLuong == 0) ? null : dsTam;
+    }
+    public DanhSachHoaDon timKiemTheoNgayTaoDon() {
+        System.out.println("**** Tim kiem hoa don ****");
+        LocalDate ngay = NhapChuan.docNgay("Ngay tao don can tim");
+        DanhSachHoaDon dsTam = new DanhSachHoaDon();
+        for (int i = 0; i < soLuong; i++)
+            if (DS_HoaDon[i] != null && ngay.equals(DS_HoaDon[i].getNgayTaoDon()))
+                dsTam.them(DS_HoaDon[i]);
+        return (dsTam.soLuong == 0) ? null : dsTam;
+    }
+    public DanhSachHoaDon timKiemTheoTrangThai() {
+        System.out.println("**** Tim kiem hoa don ****");
+        String trangThai = NhapChuan.docChuoiKhongRong("Trang thai can tim: ").trim();
+        DanhSachHoaDon dsTam = new DanhSachHoaDon();
+        for (int i = 0; i < soLuong; i++) 
+            if (DS_HoaDon[i] != null && DS_HoaDon[i].getTrangThai() != null && DS_HoaDon[i].getTrangThai().equalsIgnoreCase(trangThai)) 
+                dsTam.them(DS_HoaDon[i]);
+        return (dsTam.soLuong == 0) ? null : dsTam;
+    }
+    public DanhSachHoaDon timKiemTheoPhuongThucThanhToan() {
+        System.out.println("**** Tim kiem hoa don ****");
+        String pttt = NhapChuan.docChuoiKhongRong("Phuong thuc thanh toan can tim: ").trim().toLowerCase();
+        DanhSachHoaDon dsTam = new DanhSachHoaDon();
+        for (int i = 0; i < soLuong; i++)
+            if (DS_HoaDon[i] != null && DS_HoaDon[i].getPhuongThucThanhToan() != null && DS_HoaDon[i].getPhuongThucThanhToan().equalsIgnoreCase(pttt)) 
+                dsTam.them(DS_HoaDon[i]);
+        return (dsTam.soLuong == 0) ? null : dsTam;
+    }
+    public DanhSachHoaDon timKiemTheoTongTien() {
+        System.out.println("**** Tim kiem hoa don ****");
+        double minTien = NhapChuan.docSoThucKhongAm("Tong tien toi thieu");
+        double maxTien = NhapChuan.docSoThucKhongAm("Tong tien toi da");
+        if (maxTien < minTien) {
+            System.out.println(">> Tong tien toi da phai lon hon hoac bang tong tien toi thieu!");
+            return null;
+        }
+        DanhSachHoaDon dsTam = new DanhSachHoaDon();
+        for (int i = 0; i < soLuong; i++)
+            if (DS_HoaDon[i] != null) {
+                double tien = DS_HoaDon[i].getTongTien();
+                if (tien >= minTien && tien <= maxTien)
+                    dsTam.them(DS_HoaDon[i]);
+            }
+        return (dsTam.soLuong == 0) ? null : dsTam;
+    }
+    @Override
+    public void nhapTimKiem() {
+        System.out.println("**** Tim kiem hoa don ****");
+        System.out.println("1. Theo ma hoa don");
+        System.out.println("2. Theo ma nhan vien");
+        System.out.println("3. Theo ma khach hang");
+        System.out.println("4. Theo ngay tao don");
+        System.out.println("5. Theo trang thai");
+        System.out.println("6. Theo phuong thuc thanh toan");
+        System.out.println("7. Theo khoang tong tien");
+        int chon = NhapChuan.docSoNguyenKhongAm("Chon tieu chi tim kiem");
+        DanhSachHoaDon dsKq = null;
+        switch (chon) {
+            case 1:    dsKq = timKiemTheoMaHD();break;
+            case 2:    dsKq = timKiemTheoMaNV();break;
+            case 3:    dsKq = timKiemTheoMaKH();break;
+            case 4:    dsKq = timKiemTheoNgayTaoDon();break;
+            case 5:    dsKq = timKiemTheoTrangThai();break;
+            case 6:    dsKq = timKiemTheoPhuongThucThanhToan();break;
+            case 7:    dsKq = timKiemTheoTongTien();break;
+            default:
+                System.out.println(">> Lua chon khong hop le!");
+                NhapChuan.docChuoi("Enter de quay lai");
+                return;
+        }
+        if (dsKq == null) {
+            System.out.println(">> Khong tim thay hoa don phu hop!");
+            NhapChuan.docChuoi("Enter de quay lai");} 
+        else    dsKq.xuat();
     }
 }
