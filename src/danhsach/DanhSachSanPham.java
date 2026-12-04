@@ -104,9 +104,9 @@ public class DanhSachSanPham implements IDSMoHinh {
     }
     @Override
     public void sua() {
-        SanPham sp = DS_SanPham[viTriSanPham(NhapChuan.docChuoiKhongRong("Nhap ma san pham muon sua"))];
-        if(sp == null) System.out.println("San pham nay khong ton tai");
-        else sp.nhap();
+        int i = viTriSanPham(NhapChuan.docChuoiKhongRong("Nhap ma san pham can sua"));
+        if(i == -1) {System.out.println(">> san pham khong ton tai");}
+        else DS_SanPham[i].nhap();
         System.out.println("Enter de thoat");
     }
     @Override

@@ -118,7 +118,8 @@ public final class DanhSachChiTietHoaDon implements iDSChiTiet {
                     do {
                         soLuongSP = NhapChuan.docSoNguyenKhongAm("Nhap so luong");
                         if(QuanLyDanhSach.DS_SANPHAM.capNhatSoLuong(maSP, -soLuongSP))
-                        {System.out.println("So luong san pham vuot qua so luong hien tai");break;}
+                            break;
+                        System.out.println("So luong san pham vuot qua so luong hien tai");
                     } while(true);
                     double giaBan = QuanLyDanhSach.DS_SANPHAM.truyVanViTri(QuanLyDanhSach.DS_SANPHAM.viTriSanPham(maSP)).getGia();
                     double thanhTien = soLuongSP * giaBan;
