@@ -30,30 +30,47 @@ public class Menu {
         clearScreen();
         QuanLyDanhSach.taiDuLieuDanhSach();
         while(true) {
-            String [] menuList = new String[]{"1. San Pham","2. Nhan Vien","3. Khach Hang","4. Hoa Don","5. Nguyen Lieu","6. Nha Cung Cap", "7. Phieu Nhap Hang", "8. Chi Tiet Hoa Don", "9. Chi Tiet Phieu Nhap Hang", "10. Thong Ke Danh Sach", "0. Thoat"};
+            String [] menuList = new String[]{"1. San Pham","2. Nhan Vien","3. Khach Hang","4. Hoa Don","5. Nguyen Lieu","6. Nha Cung Cap", "7. Phieu Nhap Hang", "8. Thong Ke Danh Sach", "0. Thoat"};
             int luaChon = menuLuaChon("MENU", menuList);
             if(luaChon == 0) break;
-            if(luaChon >= 1 && luaChon <= 7)
-                menuDanhSach(QuanLyDanhSach.DANHSACH[luaChon-1]);
-            else if(luaChon == 8 || luaChon == 9)
-                menuChiTiet(QuanLyDanhSach.DANHSACHCHITIET[luaChon - 8]);
-            else if(luaChon == 10) menuThongKe();
+            if(luaChon >= 1 && luaChon <= 7) {
+                iDSChiTiet chiTiet = null;
+                String tieuDe = "Danh Sach";
+                if(luaChon == 4) {
+                    tieuDe = "QUAN LY HOA DON";
+                    chiTiet = QuanLyDanhSach.DS_CHITIETHOADON;
+                } else if(luaChon == 7) {
+                    tieuDe = "QUAN LY PHIEU NHAP HANG";
+                    chiTiet = QuanLyDanhSach.DS_CHITIETPHIEUNHAPHANG;
+                }
+                menuDanhSach(QuanLyDanhSach.DANHSACH[luaChon-1], tieuDe, chiTiet);
+            }
+            else if(luaChon == 8) menuThongKe();
             else thongBaoMenu = THONGBAOMENU[1];
         }
         // dong man hinh ung dung
         QuanLyDanhSach.ghiDuLieuDanhSach();
     }
     public static void menuDanhSach(IDSMoHinh DSLamViec) {
+        menuDanhSach(DSLamViec, "Danh Sach", null);
+    }
+    public static void menuDanhSach(IDSMoHinh DSLamViec, String tieuDe, iDSChiTiet chiTiet) {
         menuLoop:
         while(true) {
-            String[] menuList = new String[]{"1. Xem Danh Sach", "2. Them", "3. Sua", "4. Xoa", "5. Tim Kiem", "0. Thoat"};
-            switch (menuLuaChon("Danh Sach", menuList)) {
+            String[] menuList = chiTiet == null
+                ? new String[]{"1. Xem Danh Sach", "2. Them", "3. Sua", "4. Xoa", "5. Tim Kiem", "0. Thoat"}
+                : new String[]{"1. Xem Danh Sach", "2. Them", "3. Sua", "4. Xoa", "5. Tim Kiem", "6. Chi Tiet", "0. Thoat"};
+            switch (menuLuaChon(tieuDe, menuList)) {
                 case 0 -> {break menuLoop;}
                 case 1 -> DSLamViec.xuat();
                 case 2 -> DSLamViec.them();
                 case 3 -> DSLamViec.sua();
                 case 4 -> DSLamViec.xoa();
                 case 5 -> DSLamViec.nhapTimKiem();
+                case 6 -> {
+                    if(chiTiet != null) menuChiTiet(chiTiet);
+                    else thongBaoMenu = THONGBAOMENU[1];
+                }
                 default -> {thongBaoMenu = THONGBAOMENU[1]; continue menuLoop;}
             };
             clearScreen();

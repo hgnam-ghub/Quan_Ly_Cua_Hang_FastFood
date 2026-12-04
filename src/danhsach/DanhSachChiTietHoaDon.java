@@ -72,10 +72,33 @@ public final class DanhSachChiTietHoaDon implements iDSChiTiet {
     // --- Cac phuong thuc giao tiep ra ben ngoai ---
     @Override
     public void nhapTimKiem() {
-        System.out.println("**** Tim kiem chi tiet hoa don (Nhap it nhat 1 ma de tim) ****");
-        DanhSachChiTietHoaDon dsKq = timKiemNhieuMa(NhapChuan.docChuoi("Ma hoa don"), NhapChuan.docChuoi("Ma san pham"));
-        if(dsKq == null) System.out.println(">> khong tim thay");
-        else dsKq.xuat();
+        while(true) {
+            System.out.println("**** Tim kiem chi tiet hoa don ****");
+            System.out.println("1. Theo ma hoa don");
+            System.out.println("2. Theo ma san pham");
+            System.out.println("3. Theo ca ma hoa don va ma san pham");
+            System.out.println("0. Thoat");
+            int luaChon = NhapChuan.nhapLuaChonMenu();
+            if(luaChon == 0) return;
+            DanhSachChiTietHoaDon dsKq;
+            switch(luaChon) {
+                case 1 -> dsKq = timKiemTheoMaHD(
+                    NhapChuan.docChuoiKhongRong("Ma hoa don can tim"));
+                case 2 -> dsKq = timKiemMaSP(
+                    NhapChuan.docChuoiKhongRong("Ma san pham can tim"));
+                case 3 -> dsKq = timKiemNhieuMa(
+                    NhapChuan.docChuoiKhongRong("Ma hoa don can tim"),
+                    NhapChuan.docChuoiKhongRong("Ma san pham can tim"));
+                default -> {
+                    System.out.println(">> Lua chon khong hop le");
+                    continue;
+                }
+            }
+            if(dsKq == null) {
+                System.out.println(">> Khong tim thay chi tiet hoa don");
+                NhapChuan.docChuoi("Enter de quay lai");
+            } else dsKq.xuat();
+        }
     }
     @Override
     public double nhapChiTiet(String maHD) {
@@ -114,19 +137,53 @@ public final class DanhSachChiTietHoaDon implements iDSChiTiet {
         return -1;
     }
 
-    public ChiTietHoaDon timKiemMaHD(String maHD) {return timKiemNhieuMa(maHD, "").truyVanViTri(0);}
-    public DanhSachChiTietHoaDon timKiemMaSP(String maSP) {return timKiemNhieuMa("", maSP);}
+    public ChiTietHoaDon timKiemMaHD(String maHD) {
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_ChiTietHoaDon[i] == null || DS_ChiTietHoaDon[i].getMaHoaDon() == null) continue;
+            if(DS_ChiTietHoaDon[i].getMaHoaDon().equalsIgnoreCase(maHD))
+                return DS_ChiTietHoaDon[i].saoChep();
+        }
+        return null;
+    }
+
+    private static void themVaoKetQua(DanhSachChiTietHoaDon dsKq, ChiTietHoaDon chiTiet) {
+        if(dsKq.soLuong == dsKq.DS_ChiTietHoaDon.length)
+            dsKq.DS_ChiTietHoaDon = Arrays.copyOf(dsKq.DS_ChiTietHoaDon, dsKq.soLuong + 1);
+        dsKq.DS_ChiTietHoaDon[dsKq.soLuong++] = chiTiet.saoChep();
+    }
+
+    public DanhSachChiTietHoaDon timKiemTheoMaHD(String maHD) {
+        DanhSachChiTietHoaDon dsKq = new DanhSachChiTietHoaDon();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_ChiTietHoaDon[i] == null || DS_ChiTietHoaDon[i].getMaHoaDon() == null || maHD == null) continue;
+            if(DS_ChiTietHoaDon[i].getMaHoaDon().equalsIgnoreCase(maHD))
+                themVaoKetQua(dsKq, DS_ChiTietHoaDon[i]);
+        }
+        return dsKq.soLuong == 0 ? null : dsKq;
+    }
+
+    public DanhSachChiTietHoaDon timKiemMaSP(String maSP) {
+        DanhSachChiTietHoaDon dsKq = new DanhSachChiTietHoaDon();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_ChiTietHoaDon[i] == null || DS_ChiTietHoaDon[i].getMaSanPham() == null || maSP == null) continue;
+            if(DS_ChiTietHoaDon[i].getMaSanPham().equalsIgnoreCase(maSP))
+                themVaoKetQua(dsKq, DS_ChiTietHoaDon[i]);
+        }
+        return dsKq.soLuong == 0 ? null : dsKq;
+    }
+
     public DanhSachChiTietHoaDon timKiemNhieuMa(String maHD, String maSP) {
-        if(maHD.isEmpty() && maSP.isEmpty()) return null;
+        if((maHD == null || maHD.isEmpty()) && (maSP == null || maSP.isEmpty())) return null;
         DanhSachChiTietHoaDon dsTam = new DanhSachChiTietHoaDon();
-        if(maHD == null || maHD.isEmpty())
-            for (int i = 0; i < soLuong; i++) {
-                if(!DS_ChiTietHoaDon[i].getMaSanPham().equals(maSP)) continue;
-                if(dsTam.soLuong == dsTam.DS_ChiTietHoaDon.length)
-                    dsTam.DS_ChiTietHoaDon = Arrays.copyOf(dsTam.DS_ChiTietHoaDon, dsTam.soLuong + ((DS_ChiTietHoaDon.length <= 8)?1:DS_ChiTietHoaDon.length/8));
-                dsTam.DS_ChiTietHoaDon[dsTam.soLuong++] = DS_ChiTietHoaDon[i].saoChep();
-            }
-        
+        for(int i = 0; i < soLuong; i++) {
+            ChiTietHoaDon chiTiet = DS_ChiTietHoaDon[i];
+            if(chiTiet == null) continue;
+            if(maHD != null && !maHD.isEmpty()
+                && (chiTiet.getMaHoaDon() == null || !chiTiet.getMaHoaDon().equalsIgnoreCase(maHD))) continue;
+            if(maSP != null && !maSP.isEmpty()
+                && (chiTiet.getMaSanPham() == null || !chiTiet.getMaSanPham().equalsIgnoreCase(maSP))) continue;
+            themVaoKetQua(dsTam, chiTiet);
+        }
         return (dsTam.soLuong == 0) ? null : dsTam;
     }
 }

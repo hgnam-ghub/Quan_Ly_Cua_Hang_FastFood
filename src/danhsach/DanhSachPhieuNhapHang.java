@@ -86,40 +86,49 @@ public class DanhSachPhieuNhapHang implements IDSMoHinh{
 
     @Override 
     public void nhapTimKiem() {
-        System.out.println("**** Tim kiem phieu nhap hang ****");
-        System.out.println("1: Tim theo ma phieu\n2: Tim theo ma nhan vien\n3: Tim theo ma nha cung cap");
-        System.out.println("4: Tim theo khoang ngay tao phieu\n5: Tim theo trang thai\n6: Tim theo phuong thuc thanh toan");
-        System.out.println("7: Tim theo khoang tong tien");
-        int luaChon;
-        while((luaChon = NhapChuan.docSoNguyen("Nhap Lua Chon")) < 1 || luaChon > 7)
-            System.out.println(">> Lua chon khong hop le");
-        DanhSachPhieuNhapHang ketQua = null;
-        switch(luaChon) {
-            case 1 -> ketQua = timKiemTheoMaPNH(NhapChuan.docChuoiKhongRong("Ma phieu nhap can tim"));
-            case 2 -> ketQua = timKiemTheoMaNV(NhapChuan.docChuoiKhongRong("Ma nhan vien can tim"));
-            case 3 -> ketQua = timKiemTheoMaNCC(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"));
-            case 4 -> {
-                LocalDate ngayDau = NhapChuan.docNgay("Tu ngay");
-                LocalDate ngayCuoi;
-                while(ngayDau.isAfter(ngayCuoi = NhapChuan.docNgay("Den ngay")))
-                    System.out.println(">> Ngay ket thuc khong duoc dung truoc ngay bat dau");
-                ketQua = timKiemTheoNgay(ngayDau, ngayCuoi);
+        while(true) {
+            System.out.println("**** Tim kiem phieu nhap hang ****");
+            System.out.println("1. Tim theo ma phieu");
+            System.out.println("2. Tim theo ma nhan vien");
+            System.out.println("3. Tim theo ma nha cung cap");
+            System.out.println("4. Tim theo khoang ngay tao phieu");
+            System.out.println("5. Tim theo trang thai");
+            System.out.println("6. Tim theo phuong thuc thanh toan");
+            System.out.println("7. Tim theo khoang tong tien");
+            System.out.println("0. Thoat");
+            int luaChon = NhapChuan.nhapLuaChonMenu();
+            if(luaChon == 0) return;
+            if(luaChon < 1 || luaChon > 7) {
+                System.out.println(">> Lua chon khong hop le");
+                continue;
             }
-            case 5 -> ketQua = timKiemTheoTrangThai(NhapChuan.docChuoiKhongRong("Trang thai can tim"));
-            case 6 -> ketQua = timKiemTheoPhuongThuc(NhapChuan.docChuoiKhongRong("Phuong thuc thanh toan can tim"));
-            case 7 -> {
-                double tienTu = NhapChuan.docSoThucKhongAm("Tong tien tu");
-                double tienDen;
-                while((tienDen = NhapChuan.docSoThucKhongAm("Tong tien den")) < tienTu)
-                    System.out.println(">> Tien den phai lon hon hoac bang tien tu");
-                ketQua = timKiemTheoTongTien(tienTu, tienDen);
+            DanhSachPhieuNhapHang ketQua = null;
+            switch(luaChon) {
+                case 1 -> ketQua = timKiemTheoMaPNH(NhapChuan.docChuoiKhongRong("Ma phieu nhap can tim"));
+                case 2 -> ketQua = timKiemTheoMaNV(NhapChuan.docChuoiKhongRong("Ma nhan vien can tim"));
+                case 3 -> ketQua = timKiemTheoMaNCC(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"));
+                case 4 -> {
+                    LocalDate ngayDau = NhapChuan.docNgay("Tu ngay");
+                    LocalDate ngayCuoi;
+                    while(ngayDau.isAfter(ngayCuoi = NhapChuan.docNgay("Den ngay")))
+                        System.out.println(">> Ngay ket thuc khong duoc dung truoc ngay bat dau");
+                    ketQua = timKiemTheoNgay(ngayDau, ngayCuoi);
+                }
+                case 5 -> ketQua = timKiemTheoTrangThai(NhapChuan.docChuoiKhongRong("Trang thai can tim"));
+                case 6 -> ketQua = timKiemTheoPhuongThuc(NhapChuan.docChuoiKhongRong("Phuong thuc thanh toan can tim"));
+                case 7 -> {
+                    double tienTu = NhapChuan.docSoThucKhongAm("Tong tien tu");
+                    double tienDen;
+                    while((tienDen = NhapChuan.docSoThucKhongAm("Tong tien den")) < tienTu)
+                        System.out.println(">> Tien den phai lon hon hoac bang tien tu");
+                    ketQua = timKiemTheoTongTien(tienTu, tienDen);
+                }
             }
+            if(ketQua == null) {
+                System.out.println(">> Khong tim thay phieu nhap hang nao");
+                NhapChuan.docChuoi("Enter de quay lai");
+            } else ketQua.xuat();
         }
-        if(ketQua == null) {
-            System.out.println(">> Khong tim thay phieu nhap hang nao");
-            NhapChuan.docChuoi("Enter de quay lai");
-        }
-        else ketQua.xuat();
     }
     
 

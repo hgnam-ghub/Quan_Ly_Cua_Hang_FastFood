@@ -179,32 +179,34 @@ public class DanhSachKhachHang implements IDSMoHinh {
     }
     @Override
     public void nhapTimKiem() {
-        System.out.println("**** Tim kiem khach hang ****");
-        System.out.println("1. Theo ma khach hang");
-        System.out.println("2. Theo ho");
-        System.out.println("3. Theo ten");
-        System.out.println("4. Theo so dien thoai");
-        System.out.println("5. Theo ngay sinh");
-        System.out.println("6. Theo khoang tong tien da mua");
-        int chon = NhapChuan.docSoNguyenKhongAm("Chon tieu chi tim kiem");
-        DanhSachKhachHang dsKq = null;
-        switch (chon) {
-            case 1:    dsKq = timKiemTheoMa();break;
-            case 2:    dsKq = timKiemTheoHo();break;
-            case 3:    dsKq = timKiemTheoTen();break;
-            case 4:    dsKq = timKiemTheoSoDienThoai();break;
-            case 5:    dsKq = timKiemTheoNgaySinh();break;
-            case 6:    dsKq = timKiemTheoTongTien();break;
-            default:
-                System.out.println(">> Lua chon khong hop le!");
+        while(true) {
+            System.out.println("**** Tim kiem khach hang ****");
+            System.out.println("1. Theo ma khach hang");
+            System.out.println("2. Theo ho");
+            System.out.println("3. Theo ten");
+            System.out.println("4. Theo so dien thoai");
+            System.out.println("5. Theo ngay sinh");
+            System.out.println("6. Theo khoang tong tien da mua");
+            System.out.println("0. Thoat");
+            int chon = NhapChuan.nhapLuaChonMenu();
+            if(chon == 0) return;
+            DanhSachKhachHang dsKq;
+            switch(chon) {
+                case 1 -> dsKq = timKiemTheoMa();
+                case 2 -> dsKq = timKiemTheoHo();
+                case 3 -> dsKq = timKiemTheoTen();
+                case 4 -> dsKq = timKiemTheoSoDienThoai();
+                case 5 -> dsKq = timKiemTheoNgaySinh();
+                case 6 -> dsKq = timKiemTheoTongTien();
+                default -> {
+                    System.out.println(">> Lua chon khong hop le!");
+                    continue;
+                }
+            }
+            if(dsKq == null) {
+                System.out.println(">> Khong tim thay khach hang phu hop!");
                 NhapChuan.docChuoi("Enter de quay lai");
-                return;
-        }
-        if (dsKq == null) {
-            System.out.println(">> Khong tim thay khach hang phu hop!");
-            NhapChuan.docChuoi("Enter de quay lai");
-        } else {
-            dsKq.xuat();
+            } else dsKq.xuat();
         }
     }
 }
