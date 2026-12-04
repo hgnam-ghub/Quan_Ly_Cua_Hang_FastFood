@@ -95,8 +95,25 @@ public class DanhSachChiTietPhieuNhapHang implements iDSChiTiet{
         soLuong-=doLech;
     }
 
-    public DanhSachChiTietPhieuNhapHang timKiemMaPNH(String maPNH) {return timKiemNhieuMa(maPNH, "");}
-    public DanhSachChiTietPhieuNhapHang timKiemMaNL(String maNL) {return timKiemNhieuMa("", maNL);}
+    public DanhSachChiTietPhieuNhapHang timKiemMaPNH(String maPNH) {
+        DanhSachChiTietPhieuNhapHang dsTam = new DanhSachChiTietPhieuNhapHang();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_ChiTietPhieuNhapHang[i] == null || DS_ChiTietPhieuNhapHang[i].getMaPNH() == null || maPNH == null) continue;
+            if(DS_ChiTietPhieuNhapHang[i].getMaPNH().equals(maPNH))
+                dsTam.them(DS_ChiTietPhieuNhapHang[i].saoChep());
+        }
+        return dsTam.soLuong == 0 ? null : dsTam;
+    }
+
+    public DanhSachChiTietPhieuNhapHang timKiemMaNL(String maNL) {
+        DanhSachChiTietPhieuNhapHang dsTam = new DanhSachChiTietPhieuNhapHang();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_ChiTietPhieuNhapHang[i] == null || DS_ChiTietPhieuNhapHang[i].getMaNL() == null || maNL == null) continue;
+            if(DS_ChiTietPhieuNhapHang[i].getMaNL().equals(maNL))
+                dsTam.them(DS_ChiTietPhieuNhapHang[i].saoChep());
+        }
+        return dsTam.soLuong == 0 ? null : dsTam;
+    }
     public boolean kiemTraMa(String maPNH, String maNL) {
         for(int i = 0; i < soLuong; i++) 
             if(DS_ChiTietPhieuNhapHang[i].getMaPNH().equals(maPNH) && DS_ChiTietPhieuNhapHang[i].getMaNL().equals(maNL)) return true;
@@ -122,12 +139,15 @@ public class DanhSachChiTietPhieuNhapHang implements iDSChiTiet{
     }
 
     public DanhSachChiTietPhieuNhapHang timKiemNhieuMa(String maPNH, String maNCC) {
-        if(maPNH.isEmpty() && maNCC.isEmpty()) return null;
+        boolean timTheoPhieu = maPNH != null && !maPNH.isEmpty();
+        boolean timTheoNguyenLieu = maNCC != null && !maNCC.isEmpty();
+        if(!timTheoPhieu && !timTheoNguyenLieu) return null;
         DanhSachChiTietPhieuNhapHang dsTam = new DanhSachChiTietPhieuNhapHang();
-        for (int i = 0; i < soLuong; i++) {
+        for(int i = 0; i < soLuong; i++) {
             ChiTietPhieuNhapHang cthd = DS_ChiTietPhieuNhapHang[i];
-            if(!maPNH.isEmpty() && !cthd.getMaPNH().equals(maPNH)) continue;
-            if(!maNCC.isEmpty() && !cthd.getMaNL().equals(maNCC)) continue;
+            if(cthd == null) continue;
+            if(timTheoPhieu && (cthd.getMaPNH() == null || !cthd.getMaPNH().equals(maPNH))) continue;
+            if(timTheoNguyenLieu && (cthd.getMaNL() == null || !cthd.getMaNL().equals(maNCC))) continue;
             dsTam.them(cthd.saoChep());
         }
         return (dsTam.soLuong == 0) ? null : dsTam;
@@ -138,43 +158,51 @@ public class DanhSachChiTietPhieuNhapHang implements iDSChiTiet{
     // ======================================================
     // menu tim kiem theo tung truong cua chi tiet phieu nhap hang (nhapTimKiem() o tren se goi ham nay)
     public void nhapTimKiem() {
-        System.out.println("**** Tim kiem chi tiet phieu nhap hang ****");
-        System.out.println("1: Tim theo ma phieu nhap\n2: Tim theo ma nguyen lieu");
-        System.out.println("3: Tim theo khoang don gia nhap\n4: Tim theo khoang thanh tien\n5: Tim theo khoang so luong");
-        int luaChon;
-        while((luaChon = NhapChuan.docSoNguyen("Nhap Lua Chon")) < 1 || luaChon > 5)
-            System.out.println(">> Lua chon khong hop le");
-        DanhSachChiTietPhieuNhapHang ketQua = null;
-        switch(luaChon) {
-            case 1 -> ketQua = timKiemTheoMaPNH(NhapChuan.docChuoiKhongRong("Ma phieu nhap can tim"));
-            case 2 -> ketQua = timKiemTheoMaNL(NhapChuan.docChuoiKhongRong("Ma nguyen lieu can tim"));
-            case 3 -> {
-                double giaTu = NhapChuan.docSoThucKhongAm("Don gia nhap tu");
-                double giaDen;
-                while((giaDen = NhapChuan.docSoThucKhongAm("Don gia nhap den")) < giaTu)
-                    System.out.println(">> Gia den phai lon hon hoac bang gia tu");
-                ketQua = timKiemTheoDonGiaNhap(giaTu, giaDen);
+        while(true) {
+            System.out.println("**** Tim kiem chi tiet phieu nhap hang ****");
+            System.out.println("1. Tim theo ma phieu nhap");
+            System.out.println("2. Tim theo ma nguyen lieu");
+            System.out.println("3. Tim theo khoang don gia nhap");
+            System.out.println("4. Tim theo khoang thanh tien");
+            System.out.println("5. Tim theo khoang so luong");
+            System.out.println("0. Thoat");
+            int luaChon = NhapChuan.nhapLuaChonMenu();
+            if(luaChon == 0) return;
+            if(luaChon < 1 || luaChon > 5) {
+                System.out.println(">> Lua chon khong hop le");
+                continue;
             }
-            case 4 -> {
-                double tienTu = NhapChuan.docSoThucKhongAm("Thanh tien tu");
-                double tienDen;
-                while((tienDen = NhapChuan.docSoThucKhongAm("Thanh tien den")) < tienTu)
-                    System.out.println(">> Tien den phai lon hon hoac bang tien tu");
-                ketQua = timKiemTheoThanhTien(tienTu, tienDen);
+            DanhSachChiTietPhieuNhapHang ketQua = null;
+            switch(luaChon) {
+                case 1 -> ketQua = timKiemTheoMaPNH(NhapChuan.docChuoiKhongRong("Ma phieu nhap can tim"));
+                case 2 -> ketQua = timKiemTheoMaNL(NhapChuan.docChuoiKhongRong("Ma nguyen lieu can tim"));
+                case 3 -> {
+                    double giaTu = NhapChuan.docSoThucKhongAm("Don gia nhap tu");
+                    double giaDen;
+                    while((giaDen = NhapChuan.docSoThucKhongAm("Don gia nhap den")) < giaTu)
+                        System.out.println(">> Gia den phai lon hon hoac bang gia tu");
+                    ketQua = timKiemTheoDonGiaNhap(giaTu, giaDen);
+                }
+                case 4 -> {
+                    double tienTu = NhapChuan.docSoThucKhongAm("Thanh tien tu");
+                    double tienDen;
+                    while((tienDen = NhapChuan.docSoThucKhongAm("Thanh tien den")) < tienTu)
+                        System.out.println(">> Tien den phai lon hon hoac bang tien tu");
+                    ketQua = timKiemTheoThanhTien(tienTu, tienDen);
+                }
+                case 5 -> {
+                    int slTu = NhapChuan.docSoNguyenKhongAm("So luong tu");
+                    int slDen;
+                    while((slDen = NhapChuan.docSoNguyenKhongAm("So luong den")) < slTu)
+                        System.out.println(">> So luong den phai lon hon hoac bang so luong tu");
+                    ketQua = timKiemTheoSoLuong(slTu, slDen);
+                }
             }
-            case 5 -> {
-                int slTu = NhapChuan.docSoNguyenKhongAm("So luong tu");
-                int slDen;
-                while((slDen = NhapChuan.docSoNguyenKhongAm("So luong den")) < slTu)
-                    System.out.println(">> So luong den phai lon hon hoac bang so luong tu");
-                ketQua = timKiemTheoSoLuong(slTu, slDen);
-            }
+            if(ketQua == null) {
+                System.out.println(">> Khong tim thay chi tiet phieu nhap hang nao");
+                NhapChuan.docChuoi("Enter de quay lai");
+            } else ketQua.xuat();
         }
-        if(ketQua == null) {
-            System.out.println(">> Khong tim thay chi tiet phieu nhap hang nao");
-            NhapChuan.docChuoi("Enter de quay lai");
-        }
-        else ketQua.xuat();
     }
 
     // tra ve ban sao cua chi tiet o vi tri index (giong truyVanViTri cua DanhSachChiTietHoaDon)

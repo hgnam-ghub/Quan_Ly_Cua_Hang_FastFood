@@ -113,19 +113,25 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
     // cac phuong thuc giao dien
     @Override
     public void nhapTimKiem() {
-        System.out.println("**** Tim kiem nha cung cap ****");
-        System.out.println("1: Tim theo ma\n2: Tim theo ten");
-        int luaChon;
-        while((luaChon = NhapChuan.docSoNguyen("Nhap Lua Chon")) != 1 && luaChon != 2)
-            System.out.println(">> Lua chon khong hop le");
-        DanhSachNhaCungCap ketQua = (luaChon == 1)
-            ? timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"))
-            : timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nha cung cap can tim"));
-        if(ketQua == null) {
-            System.out.println(">> Khong tim thay nha cung cap nao");
-            NhapChuan.docChuoi("Enter de quay lai");
+        while(true) {
+            System.out.println("**** Tim kiem nha cung cap ****");
+            System.out.println("1. Tim theo ma");
+            System.out.println("2. Tim theo ten");
+            System.out.println("0. Thoat");
+            int luaChon = NhapChuan.nhapLuaChonMenu();
+            if(luaChon == 0) return;
+            if(luaChon != 1 && luaChon != 2) {
+                System.out.println(">> Lua chon khong hop le");
+                continue;
+            }
+            DanhSachNhaCungCap ketQua = (luaChon == 1)
+                ? timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"))
+                : timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nha cung cap can tim"));
+            if(ketQua == null) {
+                System.out.println(">> Khong tim thay nha cung cap nao");
+                NhapChuan.docChuoi("Enter de quay lai");
+            } else ketQua.xuat();
         }
-        else ketQua.xuat();
     }
 
     // them, sua, xoa
