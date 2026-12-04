@@ -27,7 +27,7 @@ public class DanhSachHoaDon implements IDSMoHinh {
         soLuong = ds_HD.soLuong;
         DS_HoaDon = new HoaDon[soLuong];
         for(int i = 0; i < soLuong; i++)
-            DS_HoaDon[i] = ds_HD.DS_HoaDon[i].saoChep();  
+            DS_HoaDon[i] = ds_HD.DS_HoaDon[i].saoChep();
     }
     @Override 
     public DanhSachHoaDon saoChep() {return new DanhSachHoaDon(this);}
@@ -46,14 +46,14 @@ public class DanhSachHoaDon implements IDSMoHinh {
         NhapChuan.docChuoi("Enter de quay lai");
     }
     @Override
-    public void luuFile() throws IOException{
+    public void luuFile() throws IOException {
         DataOutputStream dos = new DataOutputStream(new FileOutputStream(LuuTru.FILEDSHD));
             dos.writeInt(soLuong);
             for(int i = 0; i < soLuong; i++) DS_HoaDon[i].ghiFile(dos);
         dos.close();
     }
     @Override
-    public void docFile() throws IOException{
+    public void docFile() throws IOException {
         DataInputStream dis = new DataInputStream(new FileInputStream(LuuTru.FILEDSHD));
             soLuong = dis.readInt();
             if(soLuong > DS_HoaDon.length) DS_HoaDon = new HoaDon[soLuong];
@@ -161,7 +161,7 @@ public class DanhSachHoaDon implements IDSMoHinh {
         String trangThai = NhapChuan.docChuoiKhongRong("Trang thai can tim: ").trim();
         DanhSachHoaDon dsTam = new DanhSachHoaDon();
         for (int i = 0; i < soLuong; i++) 
-            if (DS_HoaDon[i] != null && DS_HoaDon[i].getTrangThai() != null && DS_HoaDon[i].getTrangThai().equalsIgnoreCase(trangThai)) 
+            if (DS_HoaDon[i].getTrangThai().equals(trangThai)) 
                 dsTam.them(DS_HoaDon[i]);
         return (dsTam.soLuong == 0) ? null : dsTam;
     }
@@ -170,7 +170,7 @@ public class DanhSachHoaDon implements IDSMoHinh {
         String pttt = NhapChuan.docChuoiKhongRong("Phuong thuc thanh toan can tim: ").trim().toLowerCase();
         DanhSachHoaDon dsTam = new DanhSachHoaDon();
         for (int i = 0; i < soLuong; i++)
-            if (DS_HoaDon[i] != null && DS_HoaDon[i].getPhuongThucThanhToan() != null && DS_HoaDon[i].getPhuongThucThanhToan().equalsIgnoreCase(pttt)) 
+            if (DS_HoaDon[i].getPhuongThucThanhToan().equals(pttt))
                 dsTam.them(DS_HoaDon[i]);
         return (dsTam.soLuong == 0) ? null : dsTam;
     }
