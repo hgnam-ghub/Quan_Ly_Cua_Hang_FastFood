@@ -35,7 +35,6 @@ public class HoaDon implements IMoHinh {
         setNgayTaoDon(NhapChuan.docNgay("Ngay tao don"));
         setTrangThai(NhapChuan.docChuoiKhongRong("Trang thai"));
         setPhuongThucThanhToan(NhapChuan.docChuoiKhongRong("Phuong thuc thanh toan"));
-        setTongTien(NhapChuan.docSoThucKhongAm("Tong tien"));
     }
     @Override
     public void xuat() {
