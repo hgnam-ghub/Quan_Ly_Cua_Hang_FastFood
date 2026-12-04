@@ -97,7 +97,7 @@ public class DanhSachSanPham implements IDSMoHinh {
             while (viTriSanPham(maSPMoi = NhapChuan.docChuoiKhongRong("Nhap ma cho san pham")) != -1) 
                 System.out.println(">> Ma san pham nay da ton tai");
             DS_SanPham[soLuong].setMa(maSPMoi);
-            DS_SanPham[soLuong].nhap();
+            DS_SanPham[soLuong++].nhap();
         }
         System.out.println("****Ket thuc nhap danh sach****");
         NhapChuan.docChuoi("Enter de thoat");
