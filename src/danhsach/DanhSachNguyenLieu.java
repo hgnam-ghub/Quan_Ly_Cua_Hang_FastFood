@@ -61,7 +61,8 @@ public class DanhSachNguyenLieu implements IDSMoHinh {
     }
     // kiem tra chuoi goc co chua tu khoa hay khong (khong phan biet hoa thuong)
     private static boolean chuaTuKhoa(String chuoiGoc, String tuKhoa) {
-        return chuoiGoc.toLowerCase().contains(tuKhoa.toLowerCase());
+        if(chuoiGoc == null || tuKhoa == null) return false;
+        return chuoiGoc.toLowerCase().contains(tuKhoa.trim().toLowerCase());
     }
 
     // ======================================================
@@ -95,46 +96,98 @@ public class DanhSachNguyenLieu implements IDSMoHinh {
         return i != -1 && DS_NguyenLieu[i].setSoLuong(soLuongMoi);
     }
 
-    // tim theo ma (khop chinh xac, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    // ===== tim kiem theo tung truong, khong co ket qua thi tra ve null =====
+    // ma: khop chinh xac (khong phan biet hoa thuong)
     public DanhSachNguyenLieu timKiemTheoMa(String ma) {
-        DanhSachNguyenLieu dsTam = new DanhSachNguyenLieu();
-        for(int i = 0; i < soLuong; i++)
-            if(DS_NguyenLieu[i] != null && DS_NguyenLieu[i].getMa().equalsIgnoreCase(ma))
-                dsTam.them(DS_NguyenLieu[i].saoChep());
-        return dsTam.soLuong == 0 ? null : dsTam;
+        DanhSachNguyenLieu ketQua = new DanhSachNguyenLieu();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NguyenLieu[i] == null || DS_NguyenLieu[i].getMa() == null || ma == null) continue;
+            if(DS_NguyenLieu[i].getMa().equalsIgnoreCase(ma.trim()))
+                ketQua.them(DS_NguyenLieu[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
     }
-    // tim theo ten (chi can chua tu khoa, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    // cac truong chuoi: chi can chua tu khoa (khong phan biet hoa thuong)
     public DanhSachNguyenLieu timKiemTheoTen(String ten) {
-        DanhSachNguyenLieu dsTam = new DanhSachNguyenLieu();
+        DanhSachNguyenLieu ketQua = new DanhSachNguyenLieu();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NguyenLieu[i] == null || DS_NguyenLieu[i].getTen() == null || ten == null) continue;
+            if(chuaTuKhoa(DS_NguyenLieu[i].getTen(), ten))
+                ketQua.them(DS_NguyenLieu[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    public DanhSachNguyenLieu timKiemTheoDonVi(String donVi) {
+        DanhSachNguyenLieu ketQua = new DanhSachNguyenLieu();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NguyenLieu[i] == null || DS_NguyenLieu[i].getDonVi() == null || donVi == null) continue;
+            if(chuaTuKhoa(DS_NguyenLieu[i].getDonVi(), donVi))
+                ketQua.them(DS_NguyenLieu[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    // cac truong so: tim theo khoang
+    public DanhSachNguyenLieu timKiemTheoDonGia(double tu, double den) {
+        DanhSachNguyenLieu ketQua = new DanhSachNguyenLieu();
         for(int i = 0; i < soLuong; i++) {
             if(DS_NguyenLieu[i] == null) continue;
-            NguyenLieu x = DS_NguyenLieu[i];
-            if(chuaTuKhoa(x.getTen(), ten))
-                dsTam.them(x.saoChep());
+            if(DS_NguyenLieu[i].getDonGia() >= tu && DS_NguyenLieu[i].getDonGia() <= den)
+                ketQua.them(DS_NguyenLieu[i].saoChep());
         }
-        return dsTam.soLuong == 0 ? null : dsTam;
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    public DanhSachNguyenLieu timKiemTheoSoLuong(int tu, int den) {
+        DanhSachNguyenLieu ketQua = new DanhSachNguyenLieu();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NguyenLieu[i] == null) continue;
+            if(DS_NguyenLieu[i].getSoLuong() >= tu && DS_NguyenLieu[i].getSoLuong() <= den)
+                ketQua.them(DS_NguyenLieu[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
     }
 
     // ------------------------------------
     // cac phuong thuc giao dien
+    // menu tim kiem theo tung truong
     @Override
     public void nhapTimKiem() {
         while(true) {
             System.out.println("**** Tim kiem nguyen lieu ****");
-            System.out.println("1. Tim theo ma");
-            System.out.println("2. Tim theo ten");
+            System.out.println("1. Theo ma nguyen lieu");
+            System.out.println("2. Theo ten");
+            System.out.println("3. Theo don vi");
+            System.out.println("4. Theo khoang don gia");
+            System.out.println("5. Theo khoang so luong");
             System.out.println("0. Thoat");
-            int luaChon = NhapChuan.nhapLuaChonMenu();
-            if(luaChon == 0) return;
-            if(luaChon != 1 && luaChon != 2) {
-                System.out.println(">> Lua chon khong hop le");
-                continue;
+
+            DanhSachNguyenLieu ketQua;
+            switch(NhapChuan.nhapLuaChonMenu()) {
+                case 0 -> {return;}
+                case 1 -> ketQua = timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nguyen lieu can tim"));
+                case 2 -> ketQua = timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nguyen lieu can tim"));
+                case 3 -> ketQua = timKiemTheoDonVi(NhapChuan.docChuoiKhongRong("Don vi can tim"));
+                case 4 -> {
+                    double tu = NhapChuan.docSoThucKhongAm("Don gia tu");
+                    double den;
+                    while((den = NhapChuan.docSoThucKhongAm("Don gia den")) < tu)
+                        System.out.println(">> Gia tri den phai lon hon hoac bang gia tri tu");
+                    ketQua = timKiemTheoDonGia(tu, den);
+                }
+                case 5 -> {
+                    int tu = NhapChuan.docSoNguyenKhongAm("So luong tu");
+                    int den;
+                    while((den = NhapChuan.docSoNguyenKhongAm("So luong den")) < tu)
+                        System.out.println(">> Gia tri den phai lon hon hoac bang gia tri tu");
+                    ketQua = timKiemTheoSoLuong(tu, den);
+                }
+                default -> {
+                    System.out.println(">> Lua chon khong hop le");
+                    continue;
+                }
             }
-            DanhSachNguyenLieu ketQua = (luaChon == 1)
-                ? timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nguyen lieu can tim"))
-                : timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nguyen lieu can tim"));
+
             if(ketQua == null) {
-                System.out.println(">> Khong tim thay nguyen lieu nao");
+                System.out.println(">> Khong tim thay nguyen lieu phu hop");
                 NhapChuan.docChuoi("Enter de quay lai");
             } else ketQua.xuat();
         }

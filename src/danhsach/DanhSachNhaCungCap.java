@@ -61,7 +61,8 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
     }
     // kiem tra chuoi goc co chua tu khoa hay khong (khong phan biet hoa thuong)
     private static boolean chuaTuKhoa(String chuoiGoc, String tuKhoa) {
-        return chuoiGoc.toLowerCase().contains(tuKhoa.toLowerCase());
+        if(chuoiGoc == null || tuKhoa == null) return false;
+        return chuoiGoc.toLowerCase().contains(tuKhoa.trim().toLowerCase());
     }
 
     // ======================================================
@@ -89,46 +90,96 @@ public class DanhSachNhaCungCap implements IDSMoHinh {
     }
     public NhaCungCap docPhanTu(int index) {return DS_NhaCungCap[index].saoChep();}
 
-    // tim theo ma (khop chinh xac, khong phan biet hoa thuong), khong co ket qua thi tra ve null
+    // ===== tim kiem theo tung truong, khong co ket qua thi tra ve null =====
+    // ma: khop chinh xac (khong phan biet hoa thuong)
     public DanhSachNhaCungCap timKiemTheoMa(String ma) {
-        DanhSachNhaCungCap dsTam = new DanhSachNhaCungCap();
-        for(int i = 0; i < soLuong; i++)
-            if(DS_NhaCungCap[i] != null && DS_NhaCungCap[i].getMa().equalsIgnoreCase(ma))
-                dsTam.them(DS_NhaCungCap[i].saoChep());
-        return dsTam.soLuong == 0 ? null : dsTam;
-    }
-    // tim theo ten (chi can chua tu khoa, khong phan biet hoa thuong), khong co ket qua thi tra ve null
-    public DanhSachNhaCungCap timKiemTheoTen(String ten) {
-        DanhSachNhaCungCap dsTam = new DanhSachNhaCungCap();
+        DanhSachNhaCungCap ketQua = new DanhSachNhaCungCap();
         for(int i = 0; i < soLuong; i++) {
-            if(DS_NhaCungCap[i] == null) continue;
-            NhaCungCap x = DS_NhaCungCap[i];
-            if(chuaTuKhoa(x.getHo() + " " + x.getTen(), ten))
-                dsTam.them(x.saoChep());
+            if(DS_NhaCungCap[i] == null || DS_NhaCungCap[i].getMa() == null || ma == null) continue;
+            if(DS_NhaCungCap[i].getMa().equalsIgnoreCase(ma.trim()))
+                ketQua.them(DS_NhaCungCap[i].saoChep());
         }
-        return dsTam.soLuong == 0 ? null : dsTam;
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    // cac truong chuoi: chi can chua tu khoa (khong phan biet hoa thuong)
+    public DanhSachNhaCungCap timKiemTheoHo(String ho) {
+        DanhSachNhaCungCap ketQua = new DanhSachNhaCungCap();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NhaCungCap[i] == null || DS_NhaCungCap[i].getHo() == null || ho == null) continue;
+            if(chuaTuKhoa(DS_NhaCungCap[i].getHo(), ho))
+                ketQua.them(DS_NhaCungCap[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    public DanhSachNhaCungCap timKiemTheoTen(String ten) {
+        DanhSachNhaCungCap ketQua = new DanhSachNhaCungCap();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NhaCungCap[i] == null || DS_NhaCungCap[i].getTen() == null || ten == null) continue;
+            if(chuaTuKhoa(DS_NhaCungCap[i].getTen(), ten))
+                ketQua.them(DS_NhaCungCap[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    public DanhSachNhaCungCap timKiemTheoDiaChi(String diaChi) {
+        DanhSachNhaCungCap ketQua = new DanhSachNhaCungCap();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NhaCungCap[i] == null || DS_NhaCungCap[i].getDiaChi() == null || diaChi == null) continue;
+            if(chuaTuKhoa(DS_NhaCungCap[i].getDiaChi(), diaChi))
+                ketQua.them(DS_NhaCungCap[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    public DanhSachNhaCungCap timKiemTheoSoDienThoai(String soDienThoai) {
+        DanhSachNhaCungCap ketQua = new DanhSachNhaCungCap();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NhaCungCap[i] == null || DS_NhaCungCap[i].getSoDienThoai() == null || soDienThoai == null) continue;
+            if(chuaTuKhoa(DS_NhaCungCap[i].getSoDienThoai(), soDienThoai))
+                ketQua.them(DS_NhaCungCap[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
+    }
+    public DanhSachNhaCungCap timKiemTheoEmail(String email) {
+        DanhSachNhaCungCap ketQua = new DanhSachNhaCungCap();
+        for(int i = 0; i < soLuong; i++) {
+            if(DS_NhaCungCap[i] == null || DS_NhaCungCap[i].getEmail() == null || email == null) continue;
+            if(chuaTuKhoa(DS_NhaCungCap[i].getEmail(), email))
+                ketQua.them(DS_NhaCungCap[i].saoChep());
+        }
+        return ketQua.soLuong == 0 ? null : ketQua;
     }
 
     // ------------------------------------
     // cac phuong thuc giao dien
+    // menu tim kiem theo tung truong
     @Override
     public void nhapTimKiem() {
         while(true) {
             System.out.println("**** Tim kiem nha cung cap ****");
-            System.out.println("1. Tim theo ma");
-            System.out.println("2. Tim theo ten");
+            System.out.println("1. Theo ma nha cung cap");
+            System.out.println("2. Theo ho");
+            System.out.println("3. Theo ten");
+            System.out.println("4. Theo dia chi");
+            System.out.println("5. Theo so dien thoai");
+            System.out.println("6. Theo email");
             System.out.println("0. Thoat");
-            int luaChon = NhapChuan.nhapLuaChonMenu();
-            if(luaChon == 0) return;
-            if(luaChon != 1 && luaChon != 2) {
-                System.out.println(">> Lua chon khong hop le");
-                continue;
+
+            DanhSachNhaCungCap ketQua;
+            switch(NhapChuan.nhapLuaChonMenu()) {
+                case 0 -> {return;}
+                case 1 -> ketQua = timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"));
+                case 2 -> ketQua = timKiemTheoHo(NhapChuan.docChuoiKhongRong("Ho can tim"));
+                case 3 -> ketQua = timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten can tim"));
+                case 4 -> ketQua = timKiemTheoDiaChi(NhapChuan.docChuoiKhongRong("Dia chi can tim"));
+                case 5 -> ketQua = timKiemTheoSoDienThoai(NhapChuan.docChuoiKhongRong("So dien thoai can tim"));
+                case 6 -> ketQua = timKiemTheoEmail(NhapChuan.docChuoiKhongRong("Email can tim"));
+                default -> {
+                    System.out.println(">> Lua chon khong hop le");
+                    continue;
+                }
             }
-            DanhSachNhaCungCap ketQua = (luaChon == 1)
-                ? timKiemTheoMa(NhapChuan.docChuoiKhongRong("Ma nha cung cap can tim"))
-                : timKiemTheoTen(NhapChuan.docChuoiKhongRong("Ten nha cung cap can tim"));
+
             if(ketQua == null) {
-                System.out.println(">> Khong tim thay nha cung cap nao");
+                System.out.println(">> Khong tim thay nha cung cap phu hop");
                 NhapChuan.docChuoi("Enter de quay lai");
             } else ketQua.xuat();
         }
