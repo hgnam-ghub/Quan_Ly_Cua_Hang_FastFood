@@ -107,12 +107,12 @@ public final class DanhSachChiTietHoaDon implements iDSChiTiet {
         int soLuongThem = NhapChuan.docSoNguyenKhongAm("Nhap so luong chi tiet hoa don muon them");
         if(DS_ChiTietHoaDon.length < soLuong + soLuongThem) DS_ChiTietHoaDon = Arrays.copyOf(DS_ChiTietHoaDon, soLuong + soLuongThem);
         for(int i = 0; i < soLuongThem; i++) {
-            DS_ChiTietHoaDon[i] = null;
+            DS_ChiTietHoaDon[soLuong] = null;
             do {
                 String maSP;
                 while (QuanLyDanhSach.DS_SANPHAM.viTriSanPham(maSP = NhapChuan.docChuoiKhongRong("Nhap ma san pham")) == -1) 
-                    System.out.println("Ma san pham nay da ton tai");
-                if(viTriCTHD(maHD, maSP) == -1) System.out.println("chi tiet hoa don nay da ton tai roi");
+                    System.out.println("Ma san pham nay khong ton tai");
+                if(viTriCTHD(maHD, maSP) != -1) System.out.println("chi tiet hoa don nay da ton tai roi");
                 else {
                     int soLuongSP;
                     do {
@@ -144,7 +144,7 @@ public final class DanhSachChiTietHoaDon implements iDSChiTiet {
                 return DS_ChiTietHoaDon[i].saoChep();
         }
         return null;
-    }
+    } 
 
     private static void themVaoKetQua(DanhSachChiTietHoaDon dsKq, ChiTietHoaDon chiTiet) {
         if(dsKq.soLuong == dsKq.DS_ChiTietHoaDon.length)
